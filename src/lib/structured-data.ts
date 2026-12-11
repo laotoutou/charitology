@@ -115,45 +115,25 @@ function organizationNode(site: URL | undefined) {
 }
 
 function charitologyOfferCatalogNode(site: URL | undefined) {
-  const origin = absolute('/', site);
   return {
     '@context': 'https://schema.org',
     '@type': 'OfferCatalog',
-    name: 'Charitology Pro Data & Verified Nonprofit Impact Profiles',
-    url: origin,
+    name: 'Charitology Pro Data & Verified Nonprofit Profiles',
+    url: absolute('/', site),
     itemListElement: [
       {
         '@type': 'Offer',
         name: 'Grant-Flow & 990 Data Pro',
         price: '29',
         priceCurrency: 'USD',
-        availability: 'https://schema.org/InStock',
         url: 'https://buy.stripe.com/6oUcN61iO53SaD22Jvd7s3j',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: '29',
-          priceCurrency: 'USD',
-          billingDuration: 1,
-          unitCode: 'MON',
-        },
-        description: `Monthly bulk Form 990, Schedule I, and cross-border grant-flow CSV/JSON feeds spanning ${GLOBAL_CHARITY_INDEX_PANELS.length} official jurisdictions.`,
       },
       {
         '@type': 'Offer',
         name: 'Verified Nonprofit Impact Profile',
         price: '99',
         priceCurrency: 'USD',
-        availability: 'https://schema.org/InStock',
         url: 'https://buy.stripe.com/6oUfZigdIaocdPe4RDd7s3k',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          price: '99',
-          priceCurrency: 'USD',
-          billingDuration: 1,
-          unitCode: 'ANN',
-        },
-        description:
-          'Annual primary-source verified nonprofit impact dossier paired with official registry records, audited program outcomes, and Charity OS onboarding.',
       },
     ],
   };

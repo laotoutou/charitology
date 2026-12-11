@@ -1,0 +1,195 @@
+---
+import { GLOBAL_CHARITY_INDEX_PANELS, GLOBAL_CHARITY_INDEX_TOTAL_RECORDS } from '../lib/global-index-catalog';
+
+interface Props {
+  context: 'home' | 'for-charities-free' | 'record';
+  compact?: boolean;
+}
+
+const { context, compact = false } = Astro.props;
+const jurisdictionCount = GLOBAL_CHARITY_INDEX_PANELS.length;
+const totalRecords = GLOBAL_CHARITY_INDEX_TOTAL_RECORDS.toLocaleString('en-US');
+
+const heading =
+  context === 'for-charities-free'
+    ? 'Upgrade to a Verified Nonprofit Impact Profile or Grant-Flow Data Pro'
+    : context === 'record'
+      ? 'Pro Grant-Flow & 990 Data Access & Verified Nonprofit Profiles'
+      : 'Grant-Flow & 990 Data Pro & Verified Nonprofit Impact Profiles';
+
+const intro =
+  context === 'for-charities-free'
+    ? 'All 65 free nonprofit resources and MIT-licensed Charity OS remain open with zero paywall. Registered charities can verify their public Impact Profile ($99/yr), and grantmakers or analysts can unlock bulk Grant-Flow & 990 Data Pro ($29/mo) via direct Stripe checkout.'
+    : `All ${jurisdictionCount} public registry panels (${totalRecords} dated records), 42 JSON endpoints, and Charity OS remain open under CC BY 4.0 / MIT. Teams needing bulk 990 & grant-flow exports or an official verified nonprofit profile can check out directly below.`;
+
+const pathPrefix =
+  context === 'home' ? '/home' : context === 'for-charities-free' ? '/for-charities/free' : '/record';
+---
+
+<section
+  class:list={['pro-offers-band', { 'pro-offers-band--compact': compact }]}
+  aria-label="Charitology Pro Data & Verified Nonprofit Profile Plans"
+>
+  <div class="wrap">
+    <div class="pro-offers-shell">
+      <div class="pro-offers-head">
+        <span class="eyebrow">Direct Stripe Checkout · Funds Open Charity Infrastructure</span>
+        <h2>{heading}</h2>
+        <p>{intro}</p>
+      </div>
+
+      <div class="pro-offers-grid">
+        <article class="pro-offer-card">
+          <div class="pro-offer-meta">
+            <span class="pro-offer-tag">Researchers · Grantmakers · Analysts</span>
+            <span class="pro-offer-price"><strong>$29</strong>/mo</span>
+          </div>
+          <h3>Grant-Flow &amp; 990 Data Pro</h3>
+          <p class="pro-offer-desc">
+            Scheduled bulk Form 990 &amp; cross-border grant-flow CSV/JSON feeds spanning {jurisdictionCount} jurisdictions, Priority API/MCP sync alerts, and structured Schedule I grant-recipient reconciliation tables.
+          </p>
+          <p class="pro-offer-note">Monthly billing via Stripe · Cancel anytime · Public open endpoints stay free.</p>
+          <div class="pro-offer-actions">
+            <a
+              class="btn"
+              href="https://buy.stripe.com/6oUcN61iO53SaD22Jvd7s3j"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-vital-event="offer_clicked"
+              data-vital-path={`${pathPrefix}/stripe/data-pro-29`}
+            >
+              Start Grant-Flow &amp; 990 Data Pro — $29/mo ↗
+            </a>
+          </div>
+        </article>
+
+        <article class="pro-offer-card pro-offer-card--accent">
+          <div class="pro-offer-meta">
+            <span class="pro-offer-tag">Registered Nonprofits &amp; Charities</span>
+            <span class="pro-offer-price"><strong>$99</strong>/yr</span>
+          </div>
+          <h3>Verified Nonprofit Impact Profile</h3>
+          <p class="pro-offer-desc">
+            Publish a primary-source verified impact dossier alongside your official registry record: audited program outcomes, active grant priorities, verified donation &amp; volunteer links, and Charity OS onboarding support.
+          </p>
+          <p class="pro-offer-note">Annual verification via Stripe · Never alters factual 990 or registry filings.</p>
+          <div class="pro-offer-actions">
+            <a
+              class="btn"
+              href="https://buy.stripe.com/6oUfZigdIaocdPe4RDd7s3k"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-vital-event="offer_clicked"
+              data-vital-path={`${pathPrefix}/stripe/verified-profile-99`}
+            >
+              Verify Nonprofit Impact Profile — $99/yr ↗
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pro-offers-band {
+    padding-block: clamp(1.75rem, 4vw, 3rem);
+    border-top: 1px solid var(--rule);
+    background: var(--bg);
+  }
+  .pro-offers-band--compact {
+    padding-block: 1.5rem 2.25rem;
+  }
+  .pro-offers-shell {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    display: grid;
+    gap: 1.35rem;
+  }
+  .pro-offers-head h2 {
+    margin: 0.25rem 0 0.5rem;
+    font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+    line-height: 1.2;
+  }
+  .pro-offers-head p {
+    margin: 0;
+    max-width: 70ch;
+    color: var(--ink-2);
+    font-size: 0.96rem;
+    line-height: 1.55;
+  }
+  .pro-offers-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  }
+  .pro-offer-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1.15rem 1.25rem;
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    min-width: 0;
+  }
+  .pro-offer-card--accent {
+    border-color: var(--accent);
+    background: var(--bg-2);
+  }
+  .pro-offer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--font-sans);
+  }
+  .pro-offer-tag {
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .pro-offer-price {
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    color: var(--ink-2);
+  }
+  .pro-offer-price strong {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    color: var(--ink);
+  }
+  .pro-offer-card h3 {
+    margin: 0;
+    font-size: 1.22rem;
+    line-height: 1.25;
+  }
+  .pro-offer-desc {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.93rem;
+    line-height: 1.5;
+  }
+  .pro-offer-note {
+    margin: 0;
+    color: var(--ink-3);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+  }
+  .pro-offer-actions {
+    margin-top: auto;
+    padding-top: 0.4rem;
+  }
+  .pro-offer-actions .btn {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    text-align: center;
+  }
+</style>

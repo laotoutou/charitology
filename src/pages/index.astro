@@ -3,6 +3,7 @@ import SiteSymbol from '../components/SiteSymbol.astro';
 import { depthSymbols } from '../lib/list-identities';
 import Base from '../layouts/Base.astro';
 import CharityAlertsForm from '../components/CharityAlertsForm.astro';
+import CharitologyProBanner from '../components/CharitologyProBanner.astro';
 import Seal from '../components/Seal.astro';
 import SystemMap from '../components/SystemMap.astro';
 import { EVIDENCE, DEPTH } from '../lib/labels';
@@ -95,6 +96,8 @@ const hubHreflangs = getHubHreflangs(Astro.site);
       </div>
     </div>
   </nav>
+
+  <CharitologyProBanner context="home" />
 
   <section class="section discovery">
     <div class="wrap discovery-grid">

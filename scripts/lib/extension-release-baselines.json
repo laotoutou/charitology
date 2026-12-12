@@ -89,6 +89,28 @@
           "sha256": "4113d2ff78ae8319284be6f4ee8bfcfc08c736b7df9f80d3e44303f7d474d634"
         }
       ]
+    },
+    {
+      "extensionVersion": "0.3.0",
+      "sourceSha256": "2c7dc6d4449127869b16e41819fbbb5245f8d7e6d3f8823c6fc7f673de4b2430",
+      "productionSite": "https://charitology.com",
+      "productionPackages": [
+        {
+          "path": "charitology-extension.zip",
+          "bytes": 40254,
+          "sha256": "fbffdd395e21a10b02da762f9e46bfca702db21e58e02e26fc6d1110b1c06efa"
+        },
+        {
+          "path": "charitology-firefox.zip",
+          "bytes": 40254,
+          "sha256": "fbffdd395e21a10b02da762f9e46bfca702db21e58e02e26fc6d1110b1c06efa"
+        },
+        {
+          "path": "charitology-chrome.zip",
+          "bytes": 39949,
+          "sha256": "53f1e3290d938a048933832578cdf23409eeae9e166554a50b45826406491539"
+        }
+      ]
     }
   ]
 }

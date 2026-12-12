@@ -48,31 +48,29 @@ const hubHreflangs = getHubHreflangs(Astro.site);
         <h1 class="display">Charitology</h1>
         <p class="hero-sub">The science of doing the most good.</p>
         <p class="lede">
-          Americans gave <strong>${giving.billions} billion</strong> to charity in {giving.year}. The generosity is real, and so
-          is the good it does. But the system that aims it, meaning the signals, incentives and habits that decide where the
-          money goes, deserves careful study. Charitology brings those questions into one open project.
+          Americans gave <strong>${giving.billions} billion</strong> to charity in {giving.year}. What steers that money? Which gifts meet urgent needs, and which change the conditions that keep those needs coming back? Charitology studies the system behind those choices.
         </p>
         <div class="btn-row hero-actions">
           <a class="btn" href={url('/diagnosis/')} data-vital-event="offer_clicked">Read the diagnosis</a>
-          <a class="btn btn-ghost" href={url('/record/charity-index/coverage/')} data-vital-event="offer_clicked">Explore Charity Index</a>
-          <a class="btn btn-ghost" href={url('/tools/public-api/')} data-vital-event="offer_clicked">Public API &amp; MCP</a>
+          <a class="btn btn-ghost" href={url('/roadmap/')} data-vital-event="offer_clicked">Find a project</a>
+          <a class="btn btn-ghost" href={url('/tools/charity-os/')} data-vital-event="offer_clicked">Charity OS</a>
         </div>
         <nav class="hero-quicklinks" aria-label="Direct entry points">
           <a href={url('/record/charity-index/coverage/')} data-vital-event="offer_clicked">
-            <strong>Global Charity Index</strong>
+            <strong><SiteSymbol name="globe" size="inline" /> Global Charity Index</strong>
             <span>{jurisdictionCount} jurisdictions · {totalRegistryRecords} records</span>
           </a>
-          <a href={url('/diagnosis/missing-feedback-loop/')} data-vital-event="offer_clicked">
-            <strong>C01: Missing Feedback Loop</strong>
-            <span>15 conditions of the charity system</span>
+          <a href={url('/record/charity-dossiers/#find-dossier')} data-vital-event="offer_clicked">
+            <strong><SiteSymbol name="fileSearch" size="inline" /> Find a charity</strong>
+            <span>Search dossiers by name or registration ID</span>
           </a>
           <a href={url('/tools/public-api/')} data-vital-event="offer_clicked">
-            <strong>Public JSON API &amp; MCP</strong>
+            <strong><SiteSymbol name="code" size="inline" /> Public JSON API &amp; MCP</strong>
             <span>42 open endpoints · CC BY 4.0</span>
           </a>
           <a href={url('/for-charities/free/')} data-vital-event="offer_clicked">
-            <strong>Free Charity Resources</strong>
-            <span>{freeProgramCount} verified software &amp; credit offers</span>
+            <strong><SiteSymbol name="gift" size="inline" /> Free charity resources</strong>
+            <span>{freeProgramCount} offers with eligibility and limits</span>
           </a>
         </nav>
         <p class="note hero-src">
@@ -369,7 +367,10 @@ const hubHreflangs = getHubHreflangs(Astro.site);
     margin-top: 1.25rem;
     display: grid;
     gap: 0.6rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media(max-width:500px) {
+    .hero-quicklinks { grid-template-columns: minmax(0, 1fr); }
   }
   .hero-quicklinks a {
     display: grid;
@@ -393,7 +394,7 @@ const hubHreflangs = getHubHreflangs(Astro.site);
     font-weight: 650;
     line-height: 1.25;
   }
-  .hero-quicklinks span {
+  .hero-quicklinks a > span {
     font-size: 0.78rem;
     color: var(--ink-3);
     line-height: 1.35;

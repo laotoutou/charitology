@@ -1,4 +1,19 @@
-# Extension 0.1.2: compatibility and release evidence
+# Before You Give compatibility and release evidence
+
+## Version 0.3.0
+
+December 12, 2026 · draft · AI-assisted
+
+The toolbar groups ten questions by need, evidence and funding. Checking an item removes the corresponding prompt from a local list of open questions. An explicit copy action includes only those prompts in the current view, omitting the suggested title and manual query. If the browser cannot write to the clipboard, the popup selects the text for manual copying. Closing the popup clears the question state. The donation-page card now collapses, expands and explains what to look for. The toolbar can remove one specific host preference without first reading the list of hidden sites.
+
+The manifest still uses only `activeTab` and `storage` with the four previous URL patterns. The 0.3.0 source digest is `2c7dc6d4449127869b16e41819fbbb5245f8d7e6d3f8823c6fc7f673de4b2430`. See [the release registry](../scripts/lib/extension-release-baselines.json) for all retained versions and [the package guide](extension-store-listing.md) for exact file sizes and hashes.
+
+- `npm run check:extension` passed 32 modeled URL cases, 30 runtime groups, 20 independent package groups and three exact reproducible ZIPs. The new fixtures exercise topic mapping, filtered counts, clipboard success, failure and stale completion, card collapse, host isolation and failed restore. Copy tests use a simulated clipboard.
+- On December 12, headless Chrome for Testing 153.0.8010.12 on macOS 26.7.1 arm64 loaded the extracted Chrome ZIP with SHA-256 `53f1e3290d938a048933832578cdf23409eeae9e166554a50b45826406491539` in a temporary profile. A browser route intercepted the supported fundraiser URL and served a local fictional form. Only those intercepted navigations and packaged assets were needed. The card mounted, collapsed, expanded and closed by keyboard. A seeded hide preference suppressed the card. Removing it in the popup and reloading restored the card while preserving another host’s preference. The fictional input stayed unchanged.
+- The same browser opened the extension’s popup document directly. Topic selection, keyboard check and review controls, the two remaining prompts, transient state on reload, restore and horizontal fit passed at 320×600 in light mode and 360×500 in dark mode. The check also passed with the unpacked source. The temporary browser profiles and extracted package were removed.
+- The native toolbar floating window, real clipboard writes, live donor sites, other browser releases, Edge, Firefox, mobile, private windows, frames and store acceptance remain unverified. The release manifest still marks overall installed-browser acceptance unverified. This release adds no store listing.
+
+## Historical version 0.1.2
 
 October 27, 2026 · draft · AI-assisted
 

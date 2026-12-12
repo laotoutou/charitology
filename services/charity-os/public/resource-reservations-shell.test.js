@@ -77,7 +77,7 @@ function installShell({ membership = org(orgA), features = feature, route = "res
       if (path === "/api/orgs/" + orgA) return good({ org: membership, features });
       if (path === "/api/orgs/" + orgB) return good({ org: org(orgB) });
       if (/^\/api\/orgs\/[^/]+\/members$/.test(path)) return good({ members: [] });
-      if (/^\/api\/orgs\/[^/]+\/dashboard$/.test(path)) return good({ counts: { assets: 0, events: 0 } });
+      if (/^\/api\/orgs\/[^/]+\/dashboard\?view=handoffs$/.test(path)) return good({ counts: { assets: 0, events: 0 } });
       if (path.endsWith("/resource-reservations/workspace")) return Response.json(workspace);
       if (path.endsWith("/resource-reservations/review")) return good({ version: 1, orgId: orgA, scopeSha256,
         state: "ready", input: JSON.parse(call.body), previous: null,
@@ -226,4 +226,64 @@ test("actual staff app opens the handoff path only from a true verified session 
       }
     } finally { shell.restore(); }
   }
+});
+
+test("staff Home filters and pages all handoffs locally, then forgets the queue on workspace change", async () => {
+  const day = "2027-01-04";
+  const items = Array.from({ length: 16 }, (_, n) => ({
+    id: "task-" + n, moduleId: "projects", title: "Fictional task " + n,
+    ownerId: n === 0 ? "staff_a" : "staff_b", status: "active", day, date: day + "T10:00:00Z",
+  }));
+  items.push({ id: "shift-last", moduleId: "volunteers", title: "Pantry <b>handoff</b>", ownerId: null,
+    status: "assigned", day: "2027-01-05", date: "2027-01-05T15:00:00Z", occurrence: true });
+  const shell = installShell({ route: "home", override: call => {
+    if (call.path === "/api/modules") return good({ modules: ["projects", "volunteers"].map(id => ({
+      id, title: id, description: id, roles: { read: ["owner"], write: ["owner"] },
+      dateField: "when", fields: [{ key: "when", type: "datetime", label: "Starts" }],
+    })) });
+    if (call.path === "/api/orgs/" + orgA + "/dashboard?view=handoffs") return good({
+      counts: { projects: 16, volunteers: 1 },
+      handoffs: { today: day, through: "2027-01-11", timeZone: "UTC", items },
+    });
+  }});
+  try {
+    await shell.start();
+    await until(() => shell.query(".handoff-count"));
+    const panel = shell.query(".handoff-queue");
+    const count = shell.query(".handoff-count");
+    const [owner, desk] = panel.querySelectorAll("select");
+    const query = panel.querySelector("input");
+    const calls = shell.calls.length;
+    assert.match(count.textContent, /1–8 of 17/);
+    await shell.button("Next").click();
+    assert.equal(count.focused, true);
+    await shell.button("Next").click();
+    assert.match(count.textContent, /17–17 of 17/);
+    assert.equal(panel.querySelector("a").getAttribute("href"), "#module/volunteers/shift-last");
+    assert.equal(panel.querySelector(".handoff-roster").getAttribute("href"), "#participation/shift-last");
+    assert.equal(panel.querySelector("b"), null);
+    await shell.button("Previous").click();
+    assert.match(count.textContent, /9–16 of 17/);
+    await shell.button("Today (16)").click();
+    assert.match(count.textContent, /1–8 of 16/);
+    owner.value = "mine";
+    await owner.emit("change");
+    assert.match(count.textContent, /1–1 of 1 handoff$/);
+    assert.equal(panel.querySelector("a").textContent, "Fictional task 0");
+    desk.value = "volunteers";
+    await desk.emit("change");
+    assert.match(count.textContent, /No handoffs/);
+    await shell.button("Clear filters").click();
+    assert.equal(query.focused, true);
+    query.value = "  PANTRY  ";
+    await query.emit("input");
+    owner.value = "unassigned";
+    await owner.emit("change");
+    assert.match(count.textContent, /1–1 of 1 handoff$/);
+    assert.equal(shell.button("Next 7 days (1)").getAttribute("aria-pressed"), "false");
+    assert.equal(shell.calls.length, calls);
+    await shell.selectOrg(orgB);
+    await until(() => shell.query("#content").textContent.includes("handoff list is unavailable"));
+    assert.doesNotMatch(shell.query("#content").textContent, /Pantry|Fictional task/);
+  } finally { shell.restore(); }
 });

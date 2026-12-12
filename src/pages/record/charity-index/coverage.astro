@@ -85,6 +85,7 @@ const kindCounts = {
 
 <Entry title={title} eyebrow="The Record · Global Charity Index" summary={`See which organizations, financial periods and funding stages each source covers across ${panels.length} live jurisdictions (${number(totalRecords)} dated registry records).`} crumbs={[{label:'The Record',href:'/record/'},{label:'Global Charity Index',href:'/record/charity-index/'},{label:'Coverage'}]} sources={sources}>
   <p>The Index separates registry identities, reported financial periods and individual funding records across <strong>{panels.length} live jurisdictions</strong> (<strong>{number(totalRecords)}</strong> dated official records in total; each jurisdiction keeps its own legal definitions, currencies and coverage boundaries rather than forming a single global census). This page describes the current editions and where each one leaves questions open.</p>
+  <p><a class="identity-link" href={url('/record/charity-dossiers/#find-dossier')}>Search charity dossiers by name or registration ID</a> across the registers with selected financial records.</p>
   <h2 id="filings">Registry and financial editions</h2>
   <PageSections label="Jump to a jurisdiction" sections={panels.map(({ id, name, symbol }) => ({ slug: id, text: name, symbol }))} />
   <section class="coverage-filter" data-coverage-filter aria-label="Filter jurisdictions">

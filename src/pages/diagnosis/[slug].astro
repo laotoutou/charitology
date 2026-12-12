@@ -84,6 +84,7 @@ const KIND = { programs: 'Program', tools: 'Tool', record: 'Record' } as const;
       treatments.length > 0 && (
         <div>
           <h2>What treats it</h2>
+          <p><a href={url('/roadmap/?condition=' + entry.id + '#roadmap-filters')}>Explore projects for this condition</a></p>
           <ul>
             {treatments.map((t) => (
               <li>

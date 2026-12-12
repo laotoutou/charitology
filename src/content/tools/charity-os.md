@@ -32,8 +32,9 @@ The Participation console adds explicit confirmation and waitlists for individua
 
 ## Manage shifts, attendance and renewals
 
+- **Upcoming handoffs.** On Home, filter by day, owner or desk. The dates use your organization’s time zone. For a shift or session you can manage, choose **Review places** to open the roster. An earlier shift date alone tells you nothing about who attended.
 - **Site orientation.** Review a requirement for one eligible volunteer shift. Record completion from the organization's own register. New confirmations and waitlist promotions require current evidence for the whole shift. [Training eligibility guide](https://github.com/theguysaccount/charitology/blob/main/docs/TRAINING_ELIGIBILITY.md)
-- **Offline attendance.** Download a worksheet for an approved Events session. Enter totals offline, then reconnect to review and save an attendance draft. [Offline attendance guide](https://github.com/theguysaccount/charitology/blob/main/docs/OFFLINE_ATTENDANCE.md)
+- **Offline attendance.** Download a worksheet for an approved Events session. Save totals as JSON. Reopen the original worksheet to compare and restore those totals offline. Reconnect to review and save an attendance draft. [Offline attendance guide](https://github.com/theguysaccount/charitology/blob/main/docs/OFFLINE_ATTENDANCE.md)
 - **Membership renewal.** Members can start from a linked contact request. If a member prefers to renew in person, one staff member records their choice and another reviews the same approved term. [Online renewal guide](https://github.com/theguysaccount/charitology/blob/main/docs/MEMBERSHIP_RENEWAL.md) · [In-person renewal guide](https://github.com/theguysaccount/charitology/blob/main/docs/MEMBERSHIP_ASSISTANCE.md)
 
 ## Review two contact records

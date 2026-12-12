@@ -592,6 +592,159 @@ assert.equal(
 noLeak(f);
 groups++;
 
+// Prompts are keyed to the ordered source questions. Exercise all filters and
+// keep answered items stable across views without exporting a tab title.
+assert.deepEqual(
+  JSON.parse(read("src/data/checklist.json")).map(({ id }) => id),
+  [
+    "depth",
+    "counterfactual",
+    "evidence",
+    "feedback",
+    "voice",
+    "cost",
+    "strings",
+    "durability",
+    "story",
+    "neglect",
+  ],
+);
+f = await popupFixture({ title: "CONFIDENTIAL FICTIONAL CAMPAIGN" });
+const pickTopic = async (fixture, value) => {
+  fixture.ids.get("topic").value = value;
+  await fixture.ids.get("topic").dispatch("change");
+};
+for (const [topic, indexes] of Object.entries({
+  outcomes: [2, 3, 7],
+  funding: [1, 5, 6, 9],
+  priorities: [0, 4, 8],
+})) {
+  await pickTopic(f, topic);
+  const list = f.ids.get("checklist").children;
+  assert.deepEqual(
+    list.flatMap((li, i) => (li.hidden ? [] : [i])),
+    indexes,
+  );
+  assert.equal(
+    f.ids.get("count").textContent,
+    `0 of ${indexes.length} answered`,
+  );
+  assert.equal(
+    f.ids.get("questions").value.split("\n\n").length,
+    indexes.length,
+  );
+}
+const activeBoxes = f.ids
+  .get("checklist")
+  .querySelectorAll('input[type="checkbox"]');
+const copied = [];
+f.context.navigator.clipboard = {
+  writeText: async (text) => copied.push(text),
+};
+activeBoxes[0].checked = true;
+await activeBoxes[0].dispatch("change");
+await f.ids.get("copy").dispatch("click");
+assert.equal(copied.length, 1);
+assert.doesNotMatch(copied[0], /CONFIDENTIAL|part of the problem/);
+assert.match(copied[0], /help choose this work/);
+assert.equal(f.ids.get("copy-status").textContent, "Questions copied.");
+await pickTopic(f, "all");
+assert.equal(f.ids.get("count").textContent, "1 of 10 answered");
+assert.equal(f.ids.get("copy-status").textContent, "");
+assert.deepEqual(
+  [f.calls.get, f.calls.set, f.calls.remove, f.calls.created],
+  [[], [], [], []],
+);
+noLeak(f);
+groups++;
+
+// Clipboard failures leave a local selected list. A complete view offers no
+// stale text, and changing the list while a copy is pending clears its status.
+f = await popupFixture();
+await pickTopic(f, "outcomes");
+await f.ids.get("copy").dispatch("click");
+assert.equal(f.ids.get("questions").selected, true);
+assert.match(f.ids.get("copy-status").textContent, /Copy command/);
+const pendingCopy = deferred();
+f.context.navigator.clipboard = { writeText: () => pendingCopy.promise };
+const copying = f.ids.get("copy").dispatch("click");
+const allBoxes = f.ids
+  .get("checklist")
+  .querySelectorAll('input[type="checkbox"]');
+for (const i of [2, 3, 7]) {
+  allBoxes[i].checked = true;
+  await allBoxes[i].dispatch("change");
+}
+pendingCopy.resolve();
+await copying;
+assert.equal(f.ids.get("copy").hidden, true);
+assert.equal(f.ids.get("questions").value, "");
+assert.match(f.ids.get("copy-status").textContent, /Uncheck/);
+allBoxes[7].checked = false;
+await allBoxes[7].dispatch("change");
+assert.equal(f.ids.get("copy").hidden, false);
+assert.match(f.ids.get("questions").value, /How long/);
+noLeak(f);
+groups++;
+
+// Collapse is reversible on the same page, including with no API access.
+f = await contentFixture({ apiFamily: "none" });
+const toggle = descendants(f.shadow()).find(
+  (node) => node.getAttribute("aria-controls") === "giving-questions",
+);
+const panel = descendants(f.shadow()).find(
+  (node) => node.id === "giving-questions",
+);
+for (const collapsed of [true, false]) {
+  await toggle.dispatch("click");
+  assert.equal(panel.hidden, collapsed);
+  assert.equal(toggle.getAttribute("aria-expanded"), String(!collapsed));
+}
+assert.equal(f.calls.title, 0);
+assert.deepEqual(f.calls.set, []);
+noLeak(f);
+groups++;
+
+// Explicit restore acts on one supported host without reading the user's
+// browsing URL, unrelated extension keys, or the hidden sites list.
+const hostNames = matchers.map(({ host }) => host);
+assert.deepEqual(
+  [...read("extension/popup.html").matchAll(/<option>([^<]+)<\/option>/g)]
+    .map((row) => row[1])
+    .sort(),
+  [...hostNames].sort(),
+);
+for (const name of hostNames) {
+  const storage = new Map(hostNames.map((h) => [`hidden:${h}`, true]));
+  f = await popupFixture({ storage });
+  assert.deepEqual(f.calls.remove, []);
+  f.ids.get("host").value = "example.invalid";
+  await f.ids.get("restore").dispatch("click");
+  assert.deepEqual(f.calls.remove, []);
+  f.ids.get("host").value = name;
+  await f.ids.get("restore").dispatch("click");
+  assert.deepEqual(f.calls.remove, [`hidden:${name}`]);
+  assert.equal(storage.size, hostNames.length - 1);
+  assert.ok((await contentFixture({ hostname: name, storage })).card());
+  assert.match(f.ids.get("restore-status").textContent, /Reload/);
+  assert.deepEqual(f.calls.get, []);
+  assert.deepEqual(f.calls.set, []);
+  noLeak(f);
+}
+groups++;
+
+const restoreStorage = new Map([["hidden:www.every.org", true]]);
+f = await popupFixture({ storage: restoreStorage, setMode: "denied" });
+f.ids.get("host").value = "www.every.org";
+await f.ids.get("restore").dispatch("click");
+assert.equal(restoreStorage.size, 1);
+assert.equal(f.ids.get("restore").disabled, false);
+assert.match(f.ids.get("restore-status").textContent, /Could not restore/);
+await f.ids.get("host").dispatch("change");
+assert.equal(f.ids.get("restore-status").textContent, "");
+noLeak(f);
+groups++;
+
 console.log(
   `✓ Extension matrix: ${urlCases.length} documented URL cases, ${groups} actual-entry-point privacy/recovery scenario groups passed. Synthetic DOM/API only; installed-browser/store status is unverified.`,
 );

@@ -7,6 +7,7 @@ import Footer from '../components/Footer.astro';
 import CharitologyProBanner from '../components/CharitologyProBanner.astro';
 import { SITE, url } from '../lib/site';
 import { pageIdentity, type SymbolName } from '../lib/site-identities';
+import { scopeForPath } from '../lib/search-sections';
 import { sectionNavigation } from '../lib/section-navigation';
 import { buildStructuredData, type BreadcrumbInput } from '../lib/structured-data';
 
@@ -29,6 +30,10 @@ const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: ${SITE.tag
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const sitePath = Astro.url.pathname.slice(url('/').length - 1);
 const identity = pageIdentity(sitePath);
+// Local workspaces and searches may contain private drafts or lookup fragments.
+// Do not load external analytics on those pages.
+const localWork = ['/tools/', '/programs/', '/search/', '/roadmap/', '/newsletter/', '/for-charities/', '/observations/', '/research-ledger/'].some(prefix => sitePath.startsWith(prefix))
+  || (sitePath.startsWith('/record/') && (!sitePath.startsWith('/record/charity-dossiers/') || sitePath === '/record/charity-dossiers/'));
 const pageNavEntries = sectionNavigation[sitePath];
 const headingReserveCss = pageNavEntries?.length
   ? pageNavEntries
@@ -75,6 +80,7 @@ const ogVideo = Astro.url.pathname === url('/')
     <link rel="icon" href={url('/favicon-32.png')} type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} sizes="180x180" />
     <link rel="manifest" href={url('/site.webmanifest')} />
+    <link rel="alternate" type="application/rss+xml" title="Charitology registry editions" href={url('/registry-updates.xml')} />
     <link rel="alternate" type="application/rss+xml" title="Charitology: new and updated pages" href={url('/feed.xml')} />
     <link rel="alternate" type="text/plain" title="Charitology for language models" href={url('/llms.txt')} />
     <meta property="og:type" content="website" />
@@ -122,13 +128,13 @@ const ogVideo = Astro.url.pathname === url('/')
         <script type="application/ld+json" set:html={JSON.stringify(node).replace(/</g, '\\u003c')} />
       ))
     }
-    <script defer src="https://rsio.org/vital.js" data-site="charitology.com"></script>
-    <script defer src="https://rsio-capi.cuelayer.workers.dev/p.js?site=charitology.com"></script>
+    {!localWork && <script is:inline defer src="https://rsio.org/vital.js" data-site="charitology.com"></script>}
+    {!localWork && <script is:inline defer src="https://rsio-capi.cuelayer.workers.dev/p.js?site=charitology.com"></script>}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <Header />
-    <main id="main" data-site-home={Astro.url.pathname === url('/') ? '' : undefined} data-site-path={sitePath} data-site-symbol={identitySymbol ?? identity.symbol} data-site-tone={identity.tone} data-pagefind-meta="record_symbol[data-site-symbol], record_tone[data-site-tone]" data-pagefind-body={nosearch || noindex ? undefined : ''}>
+    <main id="main" data-site-home={Astro.url.pathname === url('/') ? '' : undefined} data-site-path={sitePath} data-site-symbol={identitySymbol ?? identity.symbol} data-site-tone={identity.tone} data-pagefind-filter={'section:' + scopeForPath(sitePath)} data-pagefind-meta="record_symbol[data-site-symbol], record_tone[data-site-tone]" data-pagefind-body={nosearch || noindex ? undefined : ''}>
       <slot />
       {sitePath.startsWith('/record/') && <CharitologyProBanner context="record" compact />}
     </main>

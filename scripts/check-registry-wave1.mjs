@@ -245,7 +245,12 @@ for (const path of allRoutes) {
   const h1 = nodes.filter((n) => n.nodeName === 'h1');
   assert.equal(h1.length, 1, `${label}: one h1`);
   assert.ok(title.startsWith(squash(text(h1[0]))), `${label}: <title> and h1 differ`);
-  assert.ok(nodes.some((n) => n.nodeName === 'script' && attr(n, 'src') === 'https://rsio.org/vital.js' && attr(n, 'defer') !== undefined), `${label}: shared analytics script`);
+  if (path === W) {
+    // The finder reads a lookup fragment that must stay out of third-party scripts.
+    assert.ok(!nodes.some((n) => n.nodeName === 'script' && /^https?:|^\/\//.test(attr(n, 'src') ?? '')), `${label}: no external scripts on the finder`);
+  } else {
+    assert.ok(nodes.some((n) => n.nodeName === 'script' && attr(n, 'src') === 'https://rsio.org/vital.js' && attr(n, 'defer') !== undefined), `${label}: shared analytics script`);
+  }
   assert.ok(!html.includes('document.cookie'), `${label}: must not touch cookies`);
   assert.ok(!nodes.some((n) => n.nodeName === 'meta' && attr(n, 'name') === 'robots'), `${label}: must be indexable`);
   // JSON-LD.

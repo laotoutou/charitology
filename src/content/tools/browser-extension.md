@@ -27,4 +27,4 @@ It doesn’t rate charities or fundraisers. The card can be dismissed, and it do
 
 ## Exact scope and exit
 
-The [compatibility page](/tools/browser-extension/compatibility/) lists the exact URL patterns, version, source and package checksums, tested boundaries and unverified browsers. Version 0.1.2 retains local-only title suggestions and hide settings. The toolbar limits queries to 120 characters, preserves manual text during delayed title access, and explains a failed tab opening or preference save. Developer installation is available; store acceptance is still pending.
+The [compatibility page](/tools/browser-extension/compatibility/) lists the supported URLs, version, checksums and browser tests. The toolbar limits searches to 120 characters and keeps manual edits if the title arrives late. Your checks clear when the popup closes. Only the questions you choose to copy go to your clipboard. To undo a hidden card, select the site in the toolbar, choose Restore and reload the page.

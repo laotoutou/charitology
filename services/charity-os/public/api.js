@@ -242,7 +242,7 @@ export const api = {
   orgs: (options) => request("/api/orgs", options),
   createOrg: (data) => request("/api/orgs", { method: "POST", body: data }),
   org: (org, options) => request(orgPath(org), options),
-  dashboard: (org) => request(`${orgPath(org)}/dashboard`),
+  dashboard: (org) => request(`${orgPath(org)}/dashboard?view=handoffs`),
   updateOrg: (org, data) =>
     request(orgPath(org), { method: "PATCH", body: data }),
   records: (org, module, cursor, options) =>

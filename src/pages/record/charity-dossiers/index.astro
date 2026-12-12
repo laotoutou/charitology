@@ -2,6 +2,7 @@
 import Entry from '../../../layouts/Entry.astro';
 import CharityAlertsForm from '../../../components/CharityAlertsForm.astro';
 import Faq from '../../../components/registry/Faq.astro';
+import DossierFinder from '../../../components/registry/DossierFinder.astro';
 import '../../../styles/registry-wave1.css';
 import { absolute, url } from '../../../lib/site';
 import { wave1, faqNode, hubNodes, count, dayLabel, usStatePath, US_BASE, EW_BASE, WAVE1_DATA_PATH } from '../../../lib/registry-wave1';
@@ -79,13 +80,15 @@ const sources = [
   sources={sources}
   jsonLd={jsonLd}
   sections={[
+    { slug: 'find-dossier', text: 'Find a charity dossier', symbol: 'lens' },
     { slug: 'registers', text: 'Registers and thresholds', symbol: 'archive' },
     { slug: 'hubs', text: 'Browse the hubs', symbol: 'map' },
     { slug: 'files', text: 'Dataset files', symbol: 'download' },
     { slug: 'questions', text: 'Questions answered from the record', symbol: 'question' },
   ]}
 >
-  <p>A verified charity dossier reproduces what an official register publishes about one organization: its identifier, registry codes, classifications and financial figures, each cited to the exact source file and record. Charitology adds no rating, score, overhead ratio, estimate or effectiveness claim. Dossiers are listed alphabetically.</p>
+  <DossierFinder />
+  <p>Each dossier shows an organization’s identifier, registry codes, classifications and financial figures, with a citation to the source file and record. Dossiers appear alphabetically. Financial figures alone cannot tell us what changed for the people a charity serves.</p>
 
   <h2 id="registers">Registers and thresholds</h2>
   <div class="table-wrap">

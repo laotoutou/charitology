@@ -26,7 +26,7 @@ const EXAMPLES = [
     <div id="ask-body"></div>
   </div>
   <div id="ask-gap" class="callout ask-gap" hidden>
-    <p><strong>The Record doesn’t have a good answer yet.</strong> That may be a gap worth filling.</p>
+    <p><strong>Few passages matched this wording.</strong> That may be a gap worth filling.</p>
     <div class="btn-row">
       <a class="btn btn-small" id="ask-issue" href={`${SITE.repo}/issues/new`}>Suggest it as a question</a>
       <a class="btn btn-ghost btn-small" href={url('/open-problems/')}>See the open problems</a>
@@ -116,17 +116,25 @@ const EXAMPLES = [
       .filter((w) => w.length > 1 && !STOP.has(w))
       .join(' ');
 
+  let lastRequest = 0;
   async function ask(q: string) {
-    if (!q.trim()) return;
+    const request = ++lastRequest;
+    if (!q.trim()) {
+      clear(body);
+      answer.hidden = gap.hidden = true;
+      input.focus();
+      return;
+    }
     input.value = q;
     clear(body);
     answer.hidden = false;
     gap.hidden = true;
     body.append(h('p', { class: 'note' }, 'Reading the Record…'));
-    const hits = await searchSite(keywords(q) || q, 12);
+    const hits = await searchSite(keywords(q) || q, 12).catch(() => null);
+    if (request !== lastRequest) return;
     clear(body);
     if (hits === null) {
-      body.append(h('p', { class: 'note' }, 'The Record’s index is built at deploy time. Run npm run build, then npm run preview.'));
+      body.append(h('p', { class: 'note' }, 'Search is temporarily unavailable. Try again or browse the Record from the main menu.'));
       return;
     }
     const groups = new Map<string, Hit[]>();
@@ -142,6 +150,11 @@ const EXAMPLES = [
         group.append(h('div', { class: 'ask-hit' }, h('a', { href: it.url }, it.title), p));
       }
       body.append(group);
+    }
+    if (hits.length) {
+      const full = new URL('../../search/', location.href);
+      full.searchParams.set('q', keywords(q) || q);
+      body.append(h('a', { href: full.href }, 'See all matches and filter by section'));
     }
     if (hits.length < 3) {
       gap.hidden = false;

@@ -10,6 +10,7 @@ import {
   feedbackIntakeDraftAPI,
 } from "./api.js";
 import { parseBackupJson as parseSelectedBackupJson } from "./backup-json.js";
+import { handoffQueue } from "./handoff-queue.js";
 import { createStaffParticipationWorkspace } from "./participation.js";
 import { mountMembershipRenewal } from "./membership-renewal.js";
 import { mountMembershipAssistance } from "./membership-assistance.js";
@@ -1281,10 +1282,13 @@ async function renderHome(epoch) {
   const total = countKnown
     ? modules.reduce((sum, module) => sum + state.counts[module.id], 0)
     : "—";
-  const now = new Date().toISOString().slice(0, 10);
-  const due = (dashboard.due || [])
-    .map((record) => ({ record, module: moduleById(record.moduleId) }))
-    .filter((x) => x.module);
+  const queue = handoffQueue({
+    handoffs: dashboard.handoffs,
+    modules,
+    actor: state.session.user.id,
+    role: role(),
+    ownerName, recordHref, node, field, button, tag, link,
+  });
   const recent = (dashboard.recent || [])
     .map((record) => ({ record, module: moduleById(record.moduleId) }))
     .filter((x) => x.module);
@@ -1294,7 +1298,7 @@ async function renderHome(epoch) {
     [
       ["Working desks", modules.length, "Available to your role"],
       ["Saved records", total, "Visible to your role"],
-      ["Dated handoffs", due.length, "Within seven days or overdue"],
+      ["Dated handoffs", queue.total, "Today, next seven days and earlier"],
       ["Organizations", state.orgs.length, "Your active memberships"],
     ].map(([label, value, detail]) =>
       node(
@@ -1306,49 +1310,11 @@ async function renderHome(epoch) {
       ),
     ),
   );
-  const next = node(
-    "section",
-    { class: "panel" },
-    node(
-      "div",
-      { class: "section-header" },
-      node("h2", {}, "The next handoffs"),
-      tag("Your accessible records"),
-    ),
-    due.length
-      ? node(
-          "ul",
-          { class: "list-plain" },
-          due.slice(0, 8).map(({ module, record }) => {
-            const date = record.data[module.dateField];
-            return node(
-              "li",
-              {},
-              node(
-                "div",
-                { class: "row" },
-                link(recordTitle(record), recordHref(module.id, record.id)),
-                tag(
-                  String(date).slice(0, 10) < now
-                    ? "Earlier date"
-                    : "Scheduled",
-                  String(date).slice(0, 10) < now ? "danger" : "",
-                ),
-              ),
-              node(
-                "small",
-                {},
-                `${module.title} · ${formatDate(date, module.fields.find((f) => f.key === module.dateField)?.type === "datetime")} · ${ownerName(record.ownerId)}`,
-              ),
-            );
-          }),
-        )
-      : node(
-          "p",
-          { class: "fine" },
-          "No upcoming or earlier open deadlines were returned for your accessible records.",
-        ),
-  );
+  const activityClock = new Intl.DateTimeFormat(undefined, {
+    timeZone: dashboard.handoffs?.timeZone || activeOrg()?.timeZone || "UTC",
+    month: "short", day: "numeric", year: "numeric",
+    hour: "numeric", minute: "2-digit", timeZoneName: "shortOffset",
+  });
   const activity = node(
     "section",
     { class: "panel" },
@@ -1371,7 +1337,10 @@ async function renderHome(epoch) {
                 node(
                   "small",
                   {},
-                  `${module.title} · Revision ${record.revision} · ${formatDate(record.updatedAt, true)}`,
+                  `${module.title} · Revision ${record.revision} · `,
+                  Number.isFinite(Date.parse(record.updatedAt))
+                    ? node("time", { datetime: record.updatedAt }, activityClock.format(new Date(record.updatedAt)))
+                    : "Change date unknown",
                 ),
               ),
             ),
@@ -1446,7 +1415,7 @@ async function renderHome(epoch) {
     ),
     starter,
     metrics,
-    node("div", { class: "split-layout" }, next, activity),
+    node("div", { class: "split-layout home-overview" }, queue.panel, activity),
     node(
       "section",
       { class: "section-gap" },

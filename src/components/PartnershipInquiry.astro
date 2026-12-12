@@ -26,7 +26,8 @@ const defaultTopic =
   <h2 id="pi-heading">{heading}</h2>
   <p class="pi-intro">{intro}</p>
 
-  <form class="pi-form" data-pi-form novalidate>
+  <p data-pi-fallback>To ask about a partnership, <a href="mailto:hello@charitology.org">email the Charitology team</a>.</p>
+  <form class="pi-form" method="post" data-pi-form hidden>
     <div class="pi-grid">
       <div class="pi-field">
         <label for={`pi-name-${context}`}>Your name</label>
@@ -88,7 +89,7 @@ const defaultTopic =
         Send partnership inquiry
       </button>
       <span class="note pi-privacy">
-        Sent directly to the Charitology team via cookieless intake. Public datasets remain free without registration.
+        RSIO processes these details for the Charitology team. Leave out donor, volunteer and participant records. Public datasets are free to use without registration.
       </span>
     </div>
 
@@ -97,6 +98,7 @@ const defaultTopic =
 </section>
 
 <style>
+  .pi-form[hidden] { display:none }
   .pi-box {
     margin-top: 2.25rem;
     padding: clamp(1.25rem, 3vw, 1.85rem);
@@ -213,12 +215,12 @@ const defaultTopic =
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (submitBtn.disabled) return;
       const fd = new FormData(form);
       const honeypot = String(fd.get('company_website') ?? '').trim();
       if (honeypot) {
-        status.dataset.state = 'ok';
-        status.textContent = 'Inquiry received. Thank you — our team reviews institutional and nonprofit requests directly.';
-        form.reset();
+        status.dataset.state = 'error';
+        status.textContent = 'This form could not be sent. Please email hello@charitology.org.';
         return;
       }
       const name = String(fd.get('name') ?? '').trim();
@@ -255,12 +257,13 @@ const defaultTopic =
           res = await fetch('https://rsio.org/api/intake', {
             method: 'POST',
             credentials: 'omit',
-            keepalive: true,
+            referrerPolicy: 'no-referrer',
+            signal: AbortSignal.timeout(20000),
             headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
             body: JSON.stringify({
               sourceDomain: 'charitology.com',
               sourcePath: window.location.pathname,
-              sourceUrl: window.location.href,
+              sourceUrl: window.location.origin + window.location.pathname,
               pageTitle: document.title,
               ...payload,
             }),
@@ -270,14 +273,16 @@ const defaultTopic =
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         window.vital?.track?.('lead', window.location.pathname);
         status.dataset.state = 'ok';
-        status.textContent = 'Inquiry received. Thank you — our team reviews institutional and nonprofit requests directly.';
+        status.textContent = 'Your inquiry was submitted. Thank you.';
         form.reset();
       } catch {
         status.dataset.state = 'error';
-        status.textContent = 'Could not send right now. Please try again or open an issue on github.com/theguysaccount/charitology.';
+        status.textContent = 'We could not confirm receipt. Your message is still here. You can email hello@charitology.org.';
       } finally {
         submitBtn.disabled = false;
       }
     });
+    form.hidden = false;
+    box.querySelector<HTMLElement>('[data-pi-fallback]')?.setAttribute('hidden', '');
   }
 </script>

@@ -276,14 +276,14 @@ export const ENDPOINTS: Endpoint[] = [
   {
     name: "charity-index",
     description:
-      "Catalog of all 20 Global Charity Index jurisdictions and U.S. Form 990 editions, with dated record counts, coverage boundaries and manifest paths. Not a worldwide census or a charity rating.",
+      "Global Charity Index jurisdictions and U.S. Form 990 editions. See jurisdictionCount for the current scope, plus dated record counts, coverage limits and source manifests.",
     build: async () => buildCharityIndexApiPayload(),
     preserveShape: true,
   },
   {
     name: "funding-flows",
     description:
-      "Catalog of all 41 published funding-flow searches and case studies, with scope, routes and linked manifest or JSON export paths.",
+      "Funding-flow searches and case studies. See totalEntries for the current count, with scope, routes and links to manifests or data exports.",
     build: async () => buildFundingFlowsApiPayload(),
     preserveShape: true,
   },

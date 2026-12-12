@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
+import { scopes } from '../lib/search-sections';
 import { url } from '../lib/site';
 ---
 
@@ -16,13 +17,28 @@ import { url } from '../lib/site';
       <form class="search-form" role="search" id="search-form">
         <label for="q" class="visually-hidden">Search Charitology</label>
         <input class="input" id="q" name="q" type="search" placeholder="Try “overhead”, “bed nets” or “future generations”" autocomplete="off" />
+        <label for="search-scope" class="visually-hidden">Search section</label>
+        <select class="input" id="search-scope" name="section">
+          <option value="">All sections</option>
+          {scopes.map(([value, label]) => <option value={value}>{label}</option>)}
+        </select>
         <button class="btn" type="submit" data-vital-event="tool_used">Search</button>
       </form>
+      <div class="paths">
+        <a href={url('/record/charity-dossiers/#find-dossier')}>Find a charity by name or ID</a>
+        <a href={url('/roadmap/')}>Explore projects by task</a>
+        <a href={url('/record/funding-flows/')}>Trace funding</a>
+      </div>
     </div>
   </header>
   <section class="wrap section-tight">
-    <p class="meta" id="search-status" aria-live="polite"></p>
+    <p class="meta" id="search-status" tabindex="-1" role="status"></p>
     <ol class="results" id="results" role="list"></ol>
+    <nav id="pages" aria-label="Search results pages" hidden>
+      <a class="btn btn-small btn-ghost" id="previous" rel="prev">← Previous</a>
+      <span id="position" class="meta"></span>
+      <a class="btn btn-small btn-ghost" id="next" rel="next">Next →</a>
+    </nav>
     <noscript><p>Search requires JavaScript. Browse <a href={url('/record/')}>the Record</a>, <a href={url('/programs/')}>Programs</a> or <a href={url('/tools/')}>Tools</a>.</p></noscript>
     <p class="note">
       Looking for something the field hasn’t covered? <a href={url('/contribute/')}>Add it</a>, or ask the <a
@@ -34,14 +50,22 @@ import { url } from '../lib/site';
 
 <style>
   .search-form {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 14rem) auto;
     gap: 0.6rem;
-    max-width: 720px;
+    max-width: 890px;
     margin-top: 1.25rem;
   }
   .search-form .input {
     flex: 1;
     min-width: 0;
+  }
+  .paths, #pages:not([hidden]) { display:flex; gap:.6rem 1.2rem; flex-wrap:wrap; align-items:center; margin:1.1rem 0; font:600 .9rem/1.5 var(--font-sans) }
+  .search-form select { width:100%; text-overflow:ellipsis }
+  @media(max-width:670px) {
+    .search-form { grid-template-columns:minmax(0, 1fr) auto }
+    #q { grid-column:1/-1 }
+    .paths { display:grid; gap:.4rem }
   }
   .results {
     list-style: none;
@@ -88,29 +112,53 @@ import { url } from '../lib/site';
 
 <script>
   import { $, clear, h } from '../lib/client/dom';
-  import { searchSite } from '../lib/client/search';
+  import { searchPage } from '../lib/client/search';
 
   const form = $<HTMLFormElement>('#search-form');
   const input = $<HTMLInputElement>('#q');
   const list = $('#results');
   const status = $('#search-status');
 
+  const scope = $<HTMLSelectElement>('#search-scope');
+  const pages = $('#pages');
+  const previous = $<HTMLAnchorElement>('#previous');
+  const next = $<HTMLAnchorElement>('#next');
   let request = 0;
-  async function run(q: string) {
+  function address(q: string, filter: string, page: number) {
+    const url = new URL(location.pathname, location.origin);
+    if (q) url.searchParams.set('q', q);
+    if (filter) url.searchParams.set('section', filter);
+    if (page > 1) url.searchParams.set('page', String(page));
+    return url;
+  }
+  async function run(focus = false) {
     const current = ++request;
+    const params = new URLSearchParams(location.search);
+    const q = (params.get('q') ?? '').trim();
+    const filter = [...scope.options].find(o => o.value === params.get('section'))?.value ?? '';
+    const requested = Number(params.get('page'));
+    input.value = q;
+    scope.value = filter;
+    pages.hidden = true;
     clear(list);
-    if (!q.trim()) {
-      status.textContent = '';
+    if (!q && !filter) {
+      status.textContent = 'Search for a phrase or choose a section to browse.';
+      input.focus();
       return;
     }
     status.textContent = 'Searching…';
-    const hits = await searchSite(q, 20).catch(() => null);
+    const result = await searchPage(q, filter, Number.isSafeInteger(requested) ? requested : 1).catch(() => null);
     if (current !== request) return;
-    if (hits === null) {
-      status.textContent = 'Search is unavailable right now. You can browse the site from the menu.';
+    if (!result) {
+      status.textContent = 'Search is unavailable. Try again or browse the links above.';
       return;
     }
-    status.textContent = hits.length ? `${hits.length} result${hits.length === 1 ? '' : 's'} for “${q}”` : `Nothing yet for “${q}”.`;
+    const { hits, total, page, start } = result;
+    if (params.has('page') && page !== requested) history.replaceState(null, '', address(q, filter, page));
+    status.textContent = total
+      ? 'Showing ' + (start + 1) + '–' + (start + hits.length) + ' of ' + total.toLocaleString('en-US') + (q ? ' for “' + q + '”' : '') + (filter ? ' in ' + scope.selectedOptions[0].text : '')
+      : filter ? 'No results in this section. Try all sections or fewer words.' : 'No results. Try a shorter phrase or a different spelling.';
+    if (focus) status.focus();
     for (const hit of hits) {
       const excerpt = h('p', { class: 'r-excerpt' });
       excerpt.innerHTML = hit.excerpt;
@@ -121,20 +169,27 @@ import { url } from '../lib/site';
       title.append(hit.title);
       list.append(h('li', {}, h('a', { class: 'r-section', href: hit.sectionHref }, hit.section), title, excerpt));
     }
+    pages.hidden = result.pages <= 1;
+    $('#position').textContent = 'Page ' + page + ' of ' + result.pages;
+    previous.hidden = page <= 1;
+    next.hidden = page >= result.pages;
+    previous.href = address(q, filter, page - 1).href;
+    next.href = address(q, filter, page + 1).href;
   }
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const q = input.value.trim();
-    const params = new URLSearchParams(location.search);
-    if (q) params.set('q', q);
-    else params.delete('q');
-    history.replaceState(null, '', `${location.pathname}${params.toString() ? `?${params}` : ''}`);
-    run(q);
+  function go(url: URL, focus = false) {
+    if (url.href !== location.href) history.pushState(null, '', url);
+    void run(focus);
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    go(address(input.value.trim(), scope.value, 1), true);
   });
-
-  const initial = new URLSearchParams(location.search).get('q') ?? '';
-  input.value = initial;
-  if (initial) run(initial);
-  else input.focus();
+  scope.addEventListener('change', () => go(address(input.value.trim(), scope.value, 1)));
+  for (const link of [previous, next]) link.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    go(new URL(link.href), true);
+  });
+  window.addEventListener('popstate', () => void run());
+  void run();
 </script>

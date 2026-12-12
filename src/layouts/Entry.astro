@@ -4,6 +4,8 @@
 // "top" (full width, above the article, used by interactive tools),
 // default (the article) and "aside" (the sticky meta column).
 import Base from './Base.astro';
+import ProjectStart from '../components/ProjectStart.astro';
+import { projectGuide } from '../lib/project-guide';
 import Crumbs from '../components/Crumbs.astro';
 import ReviewNote from '../components/ReviewNote.astro';
 import SourceList from '../components/SourceList.astro';
@@ -29,7 +31,9 @@ interface Props {
 }
 
 const { title, description, eyebrow, summary, crumbs, filePath, review = 'draft', sources = [], identityCode, identitySymbol, sections, jsonLd } = Astro.props;
-const destinations = pageSections(Astro.url.pathname.slice(url('/').length - 1)) ?? [];
+const route = Astro.url.pathname.slice(url('/').length - 1);
+const project = route.slice(1, -1);
+const destinations = pageSections(route) ?? [];
 const hasAside = Astro.slots.has('aside');
 const hasTool = Astro.slots.has('top');
 const articleSections = (sections ?? []).filter(({ slug }) => !destinations.some((entry) => entry.slug === slug));
@@ -45,6 +49,7 @@ if (hasTool && destinations.length === 0) outline.unshift({ slug: 'working-tool'
       <PageTitle title={title} code={identityCode} />
       {summary && <p class="lede">{summary}</p>}
       {Astro.slots.has('badges') && <div class="badges"><slot name="badges" /></div>}
+      {Object.hasOwn(projectGuide, project) && <ProjectStart project={project} title={title} />}
     </div>
   </header>
   {

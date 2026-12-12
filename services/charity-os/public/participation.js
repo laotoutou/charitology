@@ -3,7 +3,7 @@ import { createStaffParticipationGroupPane } from "./participation-groups.js";
 import { createStaffReminderPane } from "./participation-reminders.js";
 import { participationRemindersEnabled as staffRemindersEnabled } from "./participation-reminder-feature.js";
 import { createVolunteerSubstitutionOfferPane, staffSubstitutionScope } from "./volunteer-substitution-offer.js";
-import { attendanceWorksheetHtml, readAttendanceWorksheet, saveAttendanceWorksheet } from "./attendance-worksheet.js";
+import { attendanceWorksheetDownload, readAttendanceWorksheet, saveAttendanceWorksheet } from "./attendance-worksheet.js";
 import { staffOrientationEditor } from "./volunteer-orientation.js";
 const part = (value) => encodeURIComponent(String(value));
 const states = {
@@ -1833,10 +1833,11 @@ export async function createStaffParticipationWorkspace({
       attendanceWork(editor, async () => {
         const result = await attendanceRequest(editor, endpoint + "/offline/issue");
         if (!attendanceLive(editor)) return;
-        saveAttendanceWorksheet("charity-os-attendance-worksheet.html", new Blob(
-          [attendanceWorksheetHtml(result)], { type: "text/html;charset=utf-8" },
+        const worksheet = attendanceWorksheetDownload(result);
+        saveAttendanceWorksheet(worksheet.name, new Blob(
+          [worksheet.html], { type: "text/html;charset=utf-8" },
         ));
-        attendanceMessage(editor, "Open the downloaded worksheet offline. Save its JSON when you have counted attendance.");
+        attendanceMessage(editor, "Keep this HTML worksheet. Save its JSON as you count. Reopen the same HTML to review and restore those totals offline.");
       }),
     );
     const inspectWorksheet = button("Check worksheet file", () =>
@@ -1865,7 +1866,7 @@ export async function createStaffParticipationWorkspace({
     const offlineHost = offline && node(
       "section", { class: "notice" },
       node("h3", {}, "Offline attendance worksheet"),
-      node("p", {}, "Download a worksheet for this session. After the event, choose its saved JSON to review the whole-event counts."),
+      node("p", {}, "Save the worksheet before going offline. Its HTML and saved JSON share a short code. Open the same HTML to continue counting. After the event, choose your final JSON here for review."),
       issueWorksheet,
       field("Attendance worksheet JSON", fileInput),
       node("div", { class: "actions" }, inspectWorksheet, copySelected, copyAttempted, clearWorksheet),

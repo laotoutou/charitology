@@ -34,4 +34,33 @@ for(const kind of ['tools','benefits']) {
   }
 }
 for(const path of ['tools/charity-os','for-charities','for-charities/tools','for-charities/benefits','contribute/review','roadmap'])assert.ok(existsSync(join(root,'dist',path,'index.html')),`Missing new page ${path}`);
-console.log('✓ All 66 original items mapped to built pages; nonprofit directories and new routes validated.');
+const page = (route) => readFileSync(join(root, 'dist', route, 'index.html'), 'utf8');
+const finder = page('roadmap');
+const projects = new Set([...seen, 'tools/charity-os']);
+const saves = Array.from(finder.matchAll(/data-save-project="([^"]+)"/g), m => m[1]);
+assert.equal(saves.length, projects.size);
+assert.deepEqual(new Set(saves), projects, 'Finder and project pages must offer the same set of projects');
+const taskNames = new Set(Array.from(finder.matchAll(/data-task="([^"]+)"/g), m => m[1]));
+const sets = Array.from(finder.matchAll(/data-tasks="([^"]*)"/g), m => m[1].split(' '));
+assert.equal(sets.length, projects.size);
+assert.deepEqual(new Set(sets.flat()), taskNames, 'Each visible task must lead to a project and every project needs a task');
+assert.equal(taskNames.size, 6);
+for (const key of projects) {
+  const html = page(key);
+  assert.ok(html.includes('data-save-project="' + key + '"'), key + ': bookmark must point to this project');
+  assert.ok(html.includes('Try this first'), key + ': missing first step');
+  assert.ok(html.includes('#item-' + key.replace('/', '-')), key + ': missing project return link');
+}
+for (const route of ['tools/charity-lookup', 'record/charity-dossiers', 'roadmap', 'search', 'newsletter']) {
+  assert.doesNotMatch(page(route), /<script[^>]* src="(?:https?:)?\/\//, route + ': keep searches and form input away from external scripts');
+}
+const feed = readFileSync(join(root, 'dist/registry-updates.xml'), 'utf8');
+const panels = read('dist/api/v1/charity-index.json').data.jurisdictions;
+const items = feed.split('<item>').slice(1);
+assert.equal(items.length, panels.length);
+for (const panel of panels) {
+  const item = items.find(i => i.includes('/coverage/#' + panel.id + '</link>'));
+  assert.ok(item?.includes('charitology:registry:' + panel.id + ':'), panel.id + ': missing stable edition ID');
+  assert.ok(page('record/charity-index/coverage').includes('id="' + panel.id + '"'), panel.id + ': missing feed destination');
+}
+console.log('✓ All original projects plus Charity OS have reciprocal bookmarks and first steps. Registry RSS, lookup privacy and directories validated.');

@@ -52,6 +52,7 @@ for (const key of projects) {
   assert.ok(html.includes('#item-' + key.replace('/', '-')), key + ': missing project return link');
 }
 for (const route of ['tools/charity-lookup', 'record/charity-dossiers', 'roadmap', 'search', 'newsletter']) {
+  assert.match(page(route), /<meta name="referrer" content="no-referrer"/, route + ': keep searches out of referral URLs');
   assert.doesNotMatch(page(route), /<script[^>]* src="(?:https?:)?\/\//, route + ': keep searches and form input away from external scripts');
 }
 const feed = readFileSync(join(root, 'dist/registry-updates.xml'), 'utf8');

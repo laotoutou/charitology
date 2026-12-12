@@ -17,7 +17,9 @@ export function startFinder() {
     card, title: $<HTMLAnchorElement>('h2 a', card), step: $('.step span', card),
     bookmark: $('button[data-save-project]', card),
     tasks: card.dataset.tasks!.split(' '), refs: card.dataset.conditions!.split(' '),
-    text: normalize(card.textContent ?? ''),
+    // Never search interface text, hidden script content or the state of Save.
+    text: normalize($$('.eyebrow, h2, p:not(.step), .step span, .links a', card)
+      .map(node => node.textContent).join(' ')),
   }));
   const selected = () => items.filter(item => item.bookmark.getAttribute('aria-pressed') === 'true');
   let task = '';

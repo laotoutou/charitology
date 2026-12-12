@@ -65,6 +65,7 @@ const ogVideo = Astro.url.pathname === url('/')
 <html lang={lang} prefix="og: https://ogp.me/ns#">
   <head>
     <meta charset="utf-8" />
+    {localWork && <meta name="referrer" content="no-referrer" />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />

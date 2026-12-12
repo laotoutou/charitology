@@ -195,17 +195,6 @@ const defaultTopic =
 </style>
 
 <script>
-  declare global {
-    interface Window {
-      vital?: {
-        track?: (event: string, path?: string, meta?: unknown) => void;
-      };
-      rsioConnect?: {
-        submit?: (payload: Record<string, unknown>) => Promise<Response>;
-      };
-    }
-  }
-
   for (const box of document.querySelectorAll<HTMLElement>('[data-partnership-inquiry]')) {
     const form = box.querySelector<HTMLFormElement>('[data-pi-form]');
     const status = box.querySelector<HTMLElement>('[data-pi-status]');
@@ -250,31 +239,28 @@ const defaultTopic =
       };
 
       try {
-        let res: Response;
-        if (typeof window.rsioConnect?.submit === 'function') {
-          res = await window.rsioConnect.submit(payload);
-        } else {
-          res = await fetch('https://rsio.org/api/intake', {
-            method: 'POST',
-            credentials: 'omit',
-            referrerPolicy: 'no-referrer',
-            signal: AbortSignal.timeout(20000),
-            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-            body: JSON.stringify({
-              sourceDomain: 'charitology.com',
-              sourcePath: window.location.pathname,
-              sourceUrl: window.location.origin + window.location.pathname,
-              pageTitle: document.title,
-              ...payload,
-            }),
-          });
-        }
-
+        const res = await fetch('https://rsio.org/api/intake', {
+          method: 'POST',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          signal: AbortSignal.timeout(20000),
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify({
+            sourceDomain: 'charitology.com',
+            sourcePath: window.location.pathname,
+            sourceUrl: window.location.origin + window.location.pathname,
+            pageTitle: document.title,
+            ...payload,
+          }),
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        window.vital?.track?.('lead', window.location.pathname);
+        const current = new FormData(form);
+        const changed = Array.from(fd).some(([key, value]) => current.get(key) !== value);
         status.dataset.state = 'ok';
-        status.textContent = 'Your inquiry was submitted. Thank you.';
-        form.reset();
+        status.textContent = changed
+          ? 'Your earlier inquiry was submitted. Your latest edits are still here and have not been sent.'
+          : 'Your inquiry was submitted. Thank you.';
+        if (!changed) form.reset();
       } catch {
         status.dataset.state = 'error';
         status.textContent = 'We could not confirm receipt. Your message is still here. You can email hello@charitology.org.';

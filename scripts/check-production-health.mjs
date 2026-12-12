@@ -71,6 +71,23 @@ const checks = [
     },
   },
   {
+    name: 'Project finder, registry editions and charity dossier index',
+    run: async () => {
+      const [roadmap, feed, finder] = await Promise.all(['roadmap/', 'registry-updates.xml', 'record/charity-dossiers/finder.json'].map(
+        path => fetchWithTimeout('https://charitology.com/' + path, { redirect: 'follow' }),
+      ));
+      for (const response of [roadmap, feed, finder]) assert.equal(response.status, 200, response.url);
+      const html = await roadmap.text();
+      const projects = new Set(Array.from(html.matchAll(/data-save-project="([^"]+)"/g), m => m[1]));
+      assert.ok(projects.has('tools/charity-os') && projects.size >= 67, 'Missing project starts');
+      const editions = (await feed.text()).match(/<guid isPermaLink="false">charitology:registry:/g) ?? [];
+      assert.ok(editions.length >= 31, 'Incomplete registry edition feed');
+      const rows = await finder.json();
+      assert.ok(Array.isArray(rows) && rows.length > 6000 && rows.every(r => r.path?.startsWith('/record/charity-dossiers/')), 'Missing dossier index');
+      return projects.size + ' projects, ' + editions.length + ' register editions, ' + rows.length + ' dossiers';
+    },
+  },
+  {
     name: 'Agent-first /tools/ quickstart & MCP handoff',
     run: async () => {
       const res = await fetchWithTimeout('https://charitology.com/tools/', { redirect: 'follow' });

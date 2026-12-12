@@ -1,0 +1,18 @@
+---
+import SiteSymbol from './SiteSymbol.astro';
+interface Props { project: string; title: string }
+const { project, title } = Astro.props;
+---
+<button type="button" hidden class="save-project" data-save-project={project} data-title={title} aria-pressed="false" data-pagefind-ignore>
+  <SiteSymbol name="bookmark" size="inline" /><span>Save</span>
+</button>
+<style>
+  .save-project { display:inline-flex; align-items:center; gap:.32rem; min-height:2.6rem; padding:.4rem .75rem; border:1px solid var(--rule); border-radius:var(--radius-sm); color:var(--ink-2); background:var(--surface); font:650 .88rem/1.25 var(--font-sans); cursor:pointer }
+  .save-project[hidden] { display:none }
+  .save-project:hover, .save-project[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); background:var(--accent-wash) }
+  @media print { .save-project { display:none } }
+</style>
+<script>
+  import { bindProjectList } from '../lib/client/project-list';
+  bindProjectList();
+</script>

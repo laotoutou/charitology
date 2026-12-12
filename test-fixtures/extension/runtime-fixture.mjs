@@ -129,6 +129,7 @@ export function extensionFixture({
     created: [],
     get: [],
     set: [],
+    remove: [],
     title: 0,
     tabTitle: 0,
     closed: 0,
@@ -143,6 +144,17 @@ export function extensionFixture({
     "lookup",
     "lookup-status",
     "lookup-manual",
+    "controls",
+    "topic",
+    "questions",
+    "copy",
+    "copy-status",
+    "copy-help",
+    "open-review",
+    "open-summary",
+    "restore",
+    "host",
+    "restore-status",
   ]) {
     const node = new FixtureNode(
       id === "lookup" ? "form" : id === "q" ? "input" : "div",
@@ -229,6 +241,13 @@ export function extensionFixture({
     },
     storage: {
       local: {
+        remove: async (key) => {
+          calls.remove.push(key);
+          if (kind !== "popup") return deny(calls, "content storage.remove");
+          if (setMode === "denied") throw Error("Synthetic denied restore");
+          if (setMode && typeof setMode === "object") await setMode.promise;
+          storage.delete(key);
+        },
         get: async (key) => {
           calls.get.push(key);
           if (kind === "popup") return deny(calls, "popup storage.get");

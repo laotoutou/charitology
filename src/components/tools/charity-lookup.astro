@@ -13,6 +13,7 @@ import { checklistSymbols, ecosystemSymbols } from '../../lib/list-identities';
 import {
   GLOBAL_CHARITY_INDEX_PANELS,
   GLOBAL_CHARITY_INDEX_TOTAL_RECORDS,
+  FUNDING_FLOW_GROUPS,
 } from '../../lib/global-index-catalog';
 
 const causeName = new Map(causesData.causes.map((c) => [c.id, c.name]));
@@ -94,6 +95,8 @@ const count = index.length;
     <p class="hint" id="cl-q-hint">Searches the Charitology Charity Index by name. The registry buttons below search public records, but only when you click one.</p>
   </form>
 
+  <p class="note"><a id="cl-dossiers" href={url('/record/charity-dossiers/#find-dossier')}>Look up this name in charity dossiers</a> for reporting periods, spending where available and source records.</p>
+
   <div class="cl-index">
     <h3>In the editorial Charity Index</h3>
     <p id="cl-status" class="cl-status" role="status" aria-live="polite">
@@ -120,7 +123,7 @@ const count = index.length;
     </div>
     <p class="note">
       Beyond the U.S. IRS snapshot above, Charitology hosts local searchable registries, financial filings and funding flows across {GLOBAL_CHARITY_INDEX_PANELS.length} jurisdictions. Each registry keeps its own legal definitions, currency and capture date.
-      <a href={url('/record/charity-index/coverage/')}>Read full coverage &amp; boundaries</a> · <a href={url('/record/funding-flows/')}>Browse all 41 funding-flow searches &amp; cases</a>.
+      <a href={url('/record/charity-index/coverage/')}>Read full coverage &amp; boundaries</a> · <a href={url('/record/funding-flows/')}>Browse all {FUNDING_FLOW_GROUPS.reduce((sum, group) => sum + group.items.length, 0)} funding-flow searches &amp; cases</a>.
     </p>
     <div class="cl-jurisdiction-filter-row">
       <label for="cl-jurisdiction-filter" class="cl-label">Filter jurisdictions</label>
@@ -386,6 +389,7 @@ const count = index.length;
   const index = readJson<Entry[]>('cl-index');
   const form = $<HTMLFormElement>('#cl-form');
   const input = $<HTMLInputElement>('#cl-q');
+  const dossierLink = $<HTMLAnchorElement>('#cl-dossiers');
   const status = $('#cl-status');
   const list = $('#cl-matches');
   const registryLinks = $$<HTMLAnchorElement>('a[data-registry]');
@@ -467,8 +471,14 @@ const count = index.length;
     for (const m of matches) list.append(card(m.item));
   }
 
+  function syncDossierLink() {
+    const q = input.value.trim().slice(0, 160);
+    dossierLink.href = link('/record/charity-dossiers/') + (q ? '#q=' + encodeURIComponent(q) : '#find-dossier');
+    dossierLink.textContent = q ? 'Look up this name in charity dossiers' : 'Search charity dossiers';
+  }
   let timer: number | undefined;
   input.addEventListener('input', () => {
+    syncDossierLink();
     window.clearTimeout(timer);
     timer = window.setTimeout(() => update(input.value), 150);
   });
@@ -485,6 +495,7 @@ const count = index.length;
 
   const incoming = (new URLSearchParams(location.search).get('q') ?? readHash('q') ?? '').trim().slice(0, 160);
   if (incoming) input.value = incoming;
+  syncDossierLink();
   update(input.value);
 
   const jurFilter = document.querySelector<HTMLInputElement>('#cl-jurisdiction-filter');

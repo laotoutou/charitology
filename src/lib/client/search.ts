@@ -36,6 +36,7 @@ const SECTIONS: [string, string, string?][] = [
   ['/programs/', 'Programs'],
   ['/tools/', 'Tools'],
   ['/forecasts/', 'Forecasts'],
+  ['/record/charity-dossiers/', 'Charity dossiers'],
   ['/record/funding-flows/', 'Funding flows'],
   ['/record/charity-index/', 'Global Charity Index'],
   ['/record/charity-financials/', 'Charity financial filings'],
@@ -67,19 +68,31 @@ function resultIdentity(url: string) {
   return { section, sectionHref: BASE + href };
 }
 
-/** Returns null when the search index isn't available (for example in dev mode). */
-export async function searchSite(query: string, limit = 12): Promise<Hit[] | null> {
+interface Result {
+  data(): Promise<{ url: string; meta?: Record<string, string>; excerpt?: string }>;
+}
+
+export async function searchPage(query: string, scope = '', page = 1, size = 12) {
   const pf = await load();
-  if (!pf) return null;
-  const res = await pf.search(query);
-  const data = await Promise.all(res.results.slice(0, limit).map((r: any) => r.data()));
-  return data.map((d: any) => ({
-    url: d.url,
-    title: d.meta?.title ?? d.url,
-    excerpt: d.excerpt ?? '',
-    code: d.meta?.record_code,
-    symbol: d.meta?.record_symbol,
-    tone: d.meta?.record_tone,
+  if (!pf) {
+    loaded = undefined;
+    return null;
+  }
+  const res = await pf.search(query || null, scope ? { filters: { section: scope } } : {});
+  const results: Result[] = res.results;
+  const pages = Math.max(1, Math.ceil(results.length / size));
+  const current = Math.min(Math.max(1, page), pages);
+  const start = (current - 1) * size;
+  const data = await Promise.all(results.slice(start, start + size).map(r => r.data()));
+  const hits: Hit[] = data.map(d => ({
+    url: d.url, title: d.meta?.title || d.url, excerpt: d.excerpt ?? '',
+    code: d.meta?.record_code, symbol: d.meta?.record_symbol, tone: d.meta?.record_tone,
     ...resultIdentity(d.url),
   }));
+  return { hits, page: current, pages, start, total: results.length };
+}
+
+/** Retain the compact result format used by Ask the Record. */
+export async function searchSite(query: string, limit = 12): Promise<Hit[] | null> {
+  return (await searchPage(query, '', 1, limit))?.hits ?? null;
 }

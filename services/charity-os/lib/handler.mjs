@@ -4,6 +4,7 @@ import {RecurringOccurrenceError} from './participation-recurrence-values.mjs';
 import {RecurringOccurrencePacketError} from './participation-recurrence-packets.mjs';
 import {restoredParticipationRecurrenceReports,assertParticipationRecurrenceRestoreDestination,restoreParticipationRecurrenceReports,participationRecurrenceRestoreSummary,participationRecurrenceRestoreWarning} from './participation-recurrence-recovery.mjs';
 import { CheckInError } from "./participant-check-in-model.mjs";
+import { dashboardHandoffs } from "./dashboard-handoffs.mjs";
 import { participantCheckInRoutes, staffCheckInRoutes, readCheckInBody, isParticipantCheckInPath } from "./participant-check-in.mjs";
 import { restoredParticipantCheckins, restoreParticipantCheckins } from "./participant-check-in-backup.mjs";
 import { checkInStateCount } from "./participant-check-in-store.mjs";
@@ -847,7 +848,8 @@ export function createHandler({
                 visible.filter((r) => r.moduleId === m.id).length,
               ]),
             );
-            const due = visible
+            const compact = url.searchParams.get("view") === "handoffs";
+            const due = compact ? null : visible
               .filter((r) => {
                 const f = getModule(r.moduleId).dateField;
                 return (
@@ -876,8 +878,13 @@ export function createHandler({
               recent: visible
                 .slice()
                 .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-                .slice(0, 12),
-              due,
+                .slice(0, 12)
+                .map(r => compact
+                  ? { id: r.id, moduleId: r.moduleId, title: r.data.title, revision: r.revision, updatedAt: r.updatedAt }
+                  : r),
+              ...(compact
+                ? { handoffs: dashboardHandoffs(visible, organization.time_zone) }
+                : { due }),
               jobs,
             });
           }

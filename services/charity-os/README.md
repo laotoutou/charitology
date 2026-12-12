@@ -24,6 +24,14 @@ Accounting and payroll records hold external references, aggregate reconciliatio
 
 The public AI Charitologist remains a source-retrieval tool. This service does not introduce an autonomous recommendation model or claim independently verified impact.
 
+## Home handoff queue
+
+Open **Overview** to check today's work, the next seven calendar days and earlier open dates. Use the date buttons, **Owner**, **Working desk** and **Record title** together. Counts reflect the matching titles, owner and desk across every page. Choose **Clear filters** to start over. Open a title to review the actual record. For a shift or event session you can manage, **Review places** opens its participation ledger. Refresh the overview for a new snapshot after a change or at the start of a new day.
+
+The queue uses the organization's time zone for instants and preserves date-only deadlines. Each entry names its date field. An earlier shift start tells you when the shift was scheduled. It gives no evidence of attendance or a missed obligation. The queue omits historical consent and asset receipt dates, finished work and records without a date. The full desks remain available for those records.
+
+The server applies the same access and approved-snapshot rules as the other workspace views. Filters run in memory and reset when you leave Home. Sorting, searching and paging send no messages and make no changes to bookings or records.
+
 ## Staff-reported attendance candidate
 
 The local candidate adds a staff review → exact preview → ordinary unapproved attendance draft for an ended managed event or volunteer shift. The staff member reports the whole occurrence; confirmed bookings are context and never supply or cap the count. Event registrations/walk-ins remain unknown unless separately known or authored. Volunteer minutes and actual attendance times remain unknown. This is not participant check-in, partial-shift scheduling or outcome evidence.
@@ -31,6 +39,12 @@ The local candidate adds a staff review → exact preview → ordinary unapprove
 An unresolved create keeps one exact command for deliberate Retry. An accepted Retry returns the later ordinary record, including corrections or trash, without resetting its workflow. Only a live helper receipt reserves its occurrence against a new generic attendance identity; existing manual/manual behavior remains compatible. Backup/restore preserves counts without reviving original receipts or approval. No new table, provider or email path is added.
 
 [Attendance acceptance](../../docs/OS_ATTENDANCE_ACCEPTANCE.md) records the initial 683-test run, corrected 684-test run, 199 actual isolated PostgreSQL tests and the retained seed/browser-control findings. The actual local in-app-browser/HTTP fixture verified an explicit identical Retry after a committed response was deliberately lost, leaving one ordinary draft. Authentication/approvals were synthetic; this does not prove hosted sign-in, real attendance or full accessibility. Exact-head CI and deployment remain pending. [The current implementation backlog](../../docs/CURRENT_IMPLEMENTATION_BACKLOG.md) separates this slice from remaining participation and original-program work.
+
+### Continue counting offline
+
+For a managed event session, download the **Offline attendance worksheet** before losing your connection. Keep its HTML file. Save the totals as JSON before you close it. To resume, open the original HTML and select **Continue from a saved JSON file**. The matching short codes in the two filenames help you pick the right pair. The worksheet compares the entire saved file against the original session details and accepted count fields.
+
+Compare all three totals before choosing **Replace entries with saved totals** or **Keep current entries**. A blank field stays unknown and a zero stays zero. Changes after the comparison require selecting the file again. No file leaves the device during this step. Keep the exact final JSON for review when you have a connection. Charity OS checks the issuer, current session and any previous submission before letting you create a draft.
 
 ## Learning and review
 
@@ -224,7 +238,7 @@ All organization paths below start with `/api/orgs/:orgId`. Current membership a
 | `GET /api/modules` | Typed modules, currencies and role metadata. |
 | `POST /api/orgs` | Create an organization and its first owner. |
 | `GET, PATCH /` | Read/update organization settings allowed by the API. |
-| `GET /dashboard`, `GET /audit` | Scoped overview; administrator audit history. |
+| `GET /dashboard`, `GET /audit` | Scoped overview and administrator audit history. Home requests `GET /dashboard?view=handoffs` for compact summaries of every matching visible record and recent change. The original overview remains available. |
 | `GET /modules/:module/records`, `POST .../records` | List accessible records or create a typed draft. |
 | `GET, PATCH, DELETE .../records/:id` | Read, replace with expected revision, or soft-delete. Existing links and retention holds prevent unsafe deletion. |
 | `POST .../records/:id/approve`, `/transition` | Independently approve a revision or advance an allowed workflow with a reason. |

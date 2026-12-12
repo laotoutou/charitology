@@ -1,14 +1,14 @@
 # Before You Give: store publication kit
 
-Updated November 22, 2026 for candidate 0.2.0 (`https://charitology.com`) with AI assistance. This is submission material, not a claim that either store has accepted or listed the extension.
+Updated December 12, 2026 for candidate 0.3.0 (`https://charitology.com`) with AI assistance. Submission and store acceptance remain pending.
 
 ## Packages
 
 Run `npm ci`, then `npm run extension:zip` and `npm run check:extension`.
 
-- Chrome Web Store: `public/downloads/charitology-chrome.zip` (`31,268` bytes, SHA-256 `4113d2ff78ae8319284be6f4ee8bfcfc08c736b7df9f80d3e44303f7d474d634`). The Chrome manifest omits Firefox-specific settings.
-- Firefox Add-ons: `public/downloads/charitology-firefox.zip` (`31,573` bytes, SHA-256 `7db85b893b935d2b884b79a90843aa1d5d4a938771365abdc2fce9fcbcb9fe64`). Firefox 140 or later; the manifest declares no data collection.
-- Developer install: `public/downloads/charitology-extension.zip` (`31,573` bytes, SHA-256 `7db85b893b935d2b884b79a90843aa1d5d4a938771365abdc2fce9fcbcb9fe64`).
+- The Chrome Web Store package is `public/downloads/charitology-chrome.zip` (`39,949` bytes, SHA-256 `53f1e3290d938a048933832578cdf23409eeae9e166554a50b45826406491539`). The Chrome manifest omits Firefox-specific settings.
+- Firefox Add-ons uses `public/downloads/charitology-firefox.zip` (`40,254` bytes, SHA-256 `fbffdd395e21a10b02da762f9e46bfca702db21e58e02e26fc6d1110b1c06efa`). The manifest declares Firefox 140 or later on desktop and no data collection.
+- The developer package is `public/downloads/charitology-extension.zip` (`40,254` bytes, SHA-256 `fbffdd395e21a10b02da762f9e46bfca702db21e58e02e26fc6d1110b1c06efa`).
 
 The [compatibility record](EXTENSION_COMPATIBILITY.md), `scripts/lib/extension-release-baselines.json` and generated `public/downloads/extension-release.json` contain exact current source/package hashes and test limits (`installedBrowserAcceptance: "unverified"`). Python 3 standard-library ZIP checks are included.
 
@@ -30,7 +30,7 @@ Detailed description:
 >
 > Before You Give puts a small, dismissible checklist on supported GoFundMe, JustGiving and Every.org pages. Three questions help you think about where a gift acts, what would happen without it and how anyone would know whether it worked.
 >
-> Click the toolbar icon anywhere to open the full Giver’s Checklist. The active page’s title suggests a search you can edit. Open Charitology’s local Charity Index, then choose whether to continue to a public registry.
+> Open the toolbar to filter ten questions by topic. Check what you already know and copy the remaining questions to your notes. Only those questions go to the clipboard. You can edit the suggested search before opening Charitology’s Charity Index and choose whether to continue to a public registry.
 >
 > No charity ratings, donation processing, accounts or analytics. The extension remembers only the sites where you chose to hide the card. The suggested name travels in the URL fragment and is not sent to the Charitology host. If you choose an external registry search, that registry receives the name as explained on the lookup page.
 >
@@ -56,11 +56,11 @@ Opening the lookup still makes an ordinary page request to GitHub Pages. The hos
 ## Reviewer test steps
 
 1. Load the package in a clean browser profile.
-2. Open the toolbar popup. The ten questions appear; checking a box updates the count.
+2. Open the toolbar popup. Filter the ten questions by topic, check one and open the remaining questions. Copy to a temporary note and confirm the list omits the title, query and checked prompt. If copying is blocked, confirm that the text is selected for manual copying.
 3. Edit the suggested name and choose Look up. Confirm the destination uses `#q=` and has no `?q=` query.
 4. Confirm that the local Charity Index shows a match or an explicit no-match result, with hypotheses rather than ratings. External registries open only when chosen.
 5. Open a matching supported donation page. Confirm the card appears and its close button works. It must not alter the donation form.
-6. Hide the card for that site, reload and confirm it stays hidden. Check another supported site to confirm the preference is per-site.
+6. Collapse and expand the card. Hide the card for that site, reload and confirm it stays hidden. Restore that host from the toolbar and reload. Check that the preference on a second hidden host is preserved.
 7. Check the browser network inspector for unexpected extension background transmission.
 
 ## Publication boundary
@@ -82,7 +82,8 @@ Opening the Chrome developer console through the available Chrome automation was
 - `public/extension-store/small-promo-440x280.png`: promotional artwork.
 - `public/extension-store/marquee-1400x560.png`: promotional artwork.
 - `public/extension-store/popup-screenshot-1280x800.png`: a historical 0.1.1 capture of the popup HTML/JS rendered locally, placed in a labeled presentation frame. It is a developer preview, not evidence of an installed or store-approved extension. The checklist interaction was verified in the browser.
-- `public/extension-store/popup-0.1.2-developer-preview.jpg`: actual current Chrome HTML developer preview, visibly labeled as missing extension APIs and not an installed/store test. It demonstrates current appearance and recovery, not a store-approved screenshot or installed extension.
+- `public/extension-store/popup-0.1.2-developer-preview.jpg` records the earlier Chrome HTML developer preview. Its appearance predates the topic filter, question list and card restoration control.
+- `public/extension-store/popup-0.3.0-light.png` and `public/extension-store/popup-0.3.0-dark.png` are 360×576 developer captures from the extracted Chrome ZIP in Chrome for Testing 153. The extension page labels these as previews. They show the popup document opened directly in a tab.
 - `extension/icons/icon-128.png`: package icon.
 
 The promo SVGs are editable and `scripts/make-extension-store-images.mjs` rebuilds the promotional PNGs. The popup screenshot is a browser capture; refresh it after UI changes. Historical 0.1.1 Firefox lint after adding the desktop/Android declarations reported **0 errors, 0 warnings, 0 notices**. That result is not a 0.1.2 lint or installed-browser check. Refresh the submission screenshot from the current installed package before store submission.

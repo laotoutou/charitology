@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/site';
 import Base from '../../layouts/Base.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import CatalogCard from '../../components/CatalogCard.astro';
@@ -56,7 +57,7 @@ const groupId = (group: string) => `g-${group.toLowerCase().replace(/[^a-z0-9]+/
       <SiteSymbol name="bolt" />Start here: {featuredEntries.length} everyday browser tools
     </h2>
     <p class="note tools-subnote">
-      Need a fast answer in your browser without connecting an agent or signing in? These four cover 90% of donor lookups and checks.
+      Check a registration, prepare questions, compare approaches or log a gift. <a href={url('/roadmap/?section=tools#roadmap-filters')}>Find tools by task and save your list.</a>
     </p>
     <div class="grid">
       {featuredEntries.map((entry) => <CatalogCard entry={entry} base="/tools/" />)}

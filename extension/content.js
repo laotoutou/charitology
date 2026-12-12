@@ -63,15 +63,24 @@
       text: `
         :host { all: initial; }
         .card { position: fixed; right: 16px; bottom: 16px; z-index: 2147483646; width: min(340px, calc(100vw - 32px));
+          box-sizing: border-box; max-height: calc(100vh - 32px); overflow: auto; overflow-wrap: anywhere;
           background: #fdfcf9; color: #1a1915; border: 1px solid #d9d2c4; border-radius: 14px;
           box-shadow: 0 12px 32px -12px rgba(0,0,0,.35); font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif; }
-        .head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 4px; }
+        .head { display: flex; align-items: center; gap: 6px; justify-content: space-between; padding: 6px 10px; }
+        .card.compact { width: auto; max-width: calc(100vw - 32px); }
+        button.toggle { all: unset; cursor: pointer; display: flex; gap: 8px; align-items: center; padding: 6px; flex: 1; border-radius: 6px; }
+        button.toggle::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); margin: -3px 4px 0 auto; }
+        button.toggle[aria-expanded="false"]::after { transform: rotate(225deg); margin-top: 3px; }
         .brand { font: 600 15px Georgia, serif; display: flex; gap: 8px; align-items: center; }
         .dot { width: 10px; height: 10px; border-radius: 50%; background: #8b1e2d; box-shadow: 0 0 0 3px #f4e6e3; }
         button.x { all: unset; cursor: pointer; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: #6b665c; font-size: 18px; }
-        button.x:hover, button.x:focus-visible { background: #eeeae0; outline: none; }
+        button.x:hover { background: #eeeae0; }
+        button.x:focus-visible, button.toggle:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
         ol { margin: 4px 0 0; padding: 0 16px 0 34px; }
         li { margin: 6px 0; }
+        details { margin: 8px 14px 0; font-size: 13px; }
+        summary { font-weight: 600; cursor: pointer; }
+        details p { margin: 5px 0; }
         .actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px 14px; }
         a.btn { text-decoration: none; padding: 8px 12px; border-radius: 999px; font-weight: 600; font-size: 13px; }
         a.primary { background: #1a1915; color: #fdfcf9; }
@@ -106,31 +115,21 @@
       style: "margin: 0 14px 12px; font-size: 12px;",
     });
     let hiding = false;
-    const card = el(
-      "aside",
-      {
-        class: "card",
-        role: "complementary",
-        "aria-label": "Charitology: before you give",
-      },
+    const body = el(
+      "div",
+      { id: "giving-questions" },
+      el("ol", {}, ...QUESTIONS.map((q) => el("li", { text: q }))),
       el(
-        "div",
-        { class: "head" },
-        el(
-          "span",
-          { class: "brand" },
-          el("span", { class: "dot" }),
-          "Before you give",
-        ),
-        el("button", {
-          class: "x",
-          type: "button",
-          "aria-label": "Close",
-          onclick: close,
-          text: "×",
+        "details",
+        {},
+        el("summary", { text: "What to look for" }),
+        el("p", {
+          text: "Find the name of the team receiving the funds. Check how it plans to use the next gift and who can report a problem.",
+        }),
+        el("p", {
+          text: "A fundraiser’s title can name a person. Use the toolbar to edit the name before looking it up.",
         }),
       ),
-      el("ol", {}, ...QUESTIONS.map((q) => el("li", { text: q }))),
       el(
         "div",
         { class: "actions" },
@@ -139,7 +138,7 @@
           class: "btn ghost",
           href: `${SITE}/method/#checklist`,
           target: "_blank",
-          rel: "noopener",
+          rel: "noopener noreferrer",
           text: "All 10 questions",
         }),
       ),
@@ -162,6 +161,47 @@
         },
       }),
       preferenceStatus,
+    );
+    const toggle = el(
+      "button",
+      {
+        class: "toggle",
+        type: "button",
+        "aria-expanded": "true",
+        "aria-controls": "giving-questions",
+        onclick: () => {
+          body.hidden = !body.hidden;
+          toggle.setAttribute("aria-expanded", String(!body.hidden));
+          card.setAttribute("class", body.hidden ? "card compact" : "card");
+        },
+      },
+      el(
+        "span",
+        { class: "brand" },
+        el("span", { class: "dot" }),
+        "Before you give",
+      ),
+    );
+    const card = el(
+      "aside",
+      {
+        class: "card",
+        role: "complementary",
+        "aria-label": "Charitology: before you give",
+      },
+      el(
+        "div",
+        { class: "head" },
+        toggle,
+        el("button", {
+          class: "x",
+          type: "button",
+          "aria-label": "Close",
+          onclick: close,
+          text: "×",
+        }),
+      ),
+      body,
     );
     root.append(style, card);
     document.documentElement.append(host);

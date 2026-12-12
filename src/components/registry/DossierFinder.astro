@@ -1,0 +1,85 @@
+---
+import { url } from '../../lib/site';
+import { dossierCatalog } from '../../lib/dossier-catalog';
+import { count } from '../../lib/registry-wave1';
+import SiteSymbol from '../SiteSymbol.astro';
+
+const catalog = dossierCatalog();
+const registers = new Map<string, number>();
+for (const row of catalog) registers.set(row.country, (registers.get(row.country) ?? 0) + 1);
+---
+
+<section class="tool finder" aria-labelledby="find-dossier" data-finder data-count={catalog.length}
+  data-source={url('/record/charity-dossiers/finder.json')} data-base={url('/record/charity-dossiers/')}>
+  <h2 id="find-dossier" tabindex="-1"><SiteSymbol name="lens" size="inline" /> Find a charity dossier</h2>
+  <p>Search {count(catalog.length)} dossiers from {registers.size} registers. Check the name and number, then open the published figures for the reporting period.</p>
+  <form role="search" aria-label="Find a charity dossier" hidden>
+    <div class="finder-fields">
+      <div class="field">
+        <label for="df-name">Charity name or registration ID</label>
+        <input id="df-name" type="search" placeholder="Try “food bank” or an EIN" maxlength="160"
+          spellcheck="false" autocomplete="off" enterkeyhint="search" dir="auto" />
+      </div>
+      <div class="field">
+        <label for="df-country">Register</label>
+        <select id="df-country">
+          <option value="">All registers</option>
+          {[...registers].sort(([a], [b]) => a.localeCompare(b, 'en')).map(([country, n]) => (
+            <option value={country}>{country} ({count(n)})</option>
+          ))}
+        </select>
+      </div>
+    </div>
+    <label class="finder-check"><input type="checkbox" id="df-spending" /> Only show records with a spending figure for the latest period</label>
+    <div class="btn-row">
+      <button class="btn btn-small" type="submit">Browse all dossiers</button>
+      <button class="btn btn-ghost btn-small" type="reset">Clear</button>
+    </div>
+  </form>
+  <noscript>To browse without JavaScript, <a href="#registers">choose a register in the table below</a>.</noscript>
+  <div data-pagefind-ignore>
+    <p class="finder-status" role="status" aria-live="polite" tabindex="-1"></p>
+    <ul class="finder-list" role="list" aria-label="Matching charity dossiers"></ul>
+    <nav aria-label="Dossier results" hidden>
+      <button class="btn btn-small btn-ghost" type="button" data-previous>Previous</button>
+      <span data-page></span>
+      <button class="btn btn-small btn-ghost" type="button" data-next>Next</button>
+    </nav>
+  </div>
+  <p class="finder-help">
+    Each result shows the latest period in that dossier. A transfer or tax allocation tells you what an organization received or was due. It cannot tell you how the organization spent the money.
+    <a href="#registers">See which records qualify</a> or <a href={url('/record/charity-index/coverage/')}>search a wider register</a>.
+  </p>
+</section>
+
+<script>
+  import { mountDossierFinder } from '../../lib/client/dossier-finder';
+  const finder = document.querySelector<HTMLElement>('[data-finder]');
+  if (finder) mountDossierFinder(finder);
+</script>
+
+<style>
+  .finder { margin-block-end: 1.5rem; border-top: 3px solid var(--site-tone, var(--accent)); }
+  .finder h2 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .65rem; scroll-margin-block-start: 6rem; }
+  .finder-fields { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: .75rem; }
+  .finder .field { margin-bottom: 0; }
+  .finder-check { display: flex; gap: .55rem; align-items: center; min-height: 44px; margin: .4rem 0; cursor: pointer; }
+  .finder .finder-help { font-size: .88rem; color: var(--ink-2); margin: 1rem 0 0; }
+  .finder .finder-status { margin: 1rem 0 .6rem; font-weight: 650; scroll-margin-block-start: 6rem; }
+  .finder .finder-status:empty, .finder .finder-list:empty { display: none; }
+  .finder .finder-list { list-style: none; padding: 0; margin: 0; }
+  .finder-list :global(li) { padding: 1rem 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+  .finder-list :global(h3) { margin: 0 0 .25rem; font-size: 1.13rem; }
+  .finder-list :global(p) { font-size: .89rem; line-height: 1.45; margin-bottom: .12rem; color: var(--ink-2); }
+  .finder-list :global(dl) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .6rem; margin: .7rem 0 .35rem; }
+  .finder-list :global(dt) { font-size: .86rem; color: var(--ink-2); }
+  .finder-list :global(dd) { font-weight: 680; margin: 0; font-variant-numeric: tabular-nums; }
+  .finder-list :global(.finder-links) { display: flex; flex-wrap: wrap; column-gap: 1rem; }
+  .finder-list :global(.finder-links a) { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; }
+  .finder nav:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+  .finder nav span { font-size: .9rem; }
+  @media (max-width: 38rem) {
+    .finder-fields { grid-template-columns: minmax(0, 1fr); }
+    .finder nav span { flex: 1 0 100%; order: -1; text-align: center; }
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+import { projectGuide } from '../lib/project-guide';
+import { url } from '../lib/site';
+import ProjectSave from './ProjectSave.astro';
+const { project, title } = Astro.props;
+const [step] = projectGuide[project];
+---
+<div class="project-start" data-pagefind-ignore>
+  <p><strong>Try this first</strong> {step}</p>
+  <div>
+    <ProjectSave project={project} title={title} />
+    <a class="my-projects" href={url('/roadmap/?saved=1#roadmap-filters')}>My list</a>
+    <a href={url('/roadmap/#item-' + project.replace('/', '-'))}>Project details</a>
+  </div>
+  <small role="status" data-save-message></small>
+</div>
+<style>
+  .project-start { max-width:75ch; margin-top:1rem; border-left:3px solid var(--site-tone); padding:.25rem 0 .25rem 1rem; color:var(--ink-2) }
+  .project-start p { margin:0; font-size:1.02rem; line-height:1.5 }
+  .project-start strong { font:700 .85rem/1.5 var(--font-sans); color:var(--site-tone); margin-right:.35rem }
+  .project-start > div { display:flex; flex-wrap:wrap; gap:.25rem 1rem; align-items:center; margin-top:.5rem; font:600 .88rem/1.4 var(--font-sans) }
+  .project-start a { padding:.5rem 0 }
+  .project-start :global(button[hidden]) + .my-projects { display:none }
+  .project-start small { font:500 .85rem var(--font-sans) }
+  .project-start small:empty { display:none }
+  @media print { .project-start > div, .project-start small { display:none } }
+</style>

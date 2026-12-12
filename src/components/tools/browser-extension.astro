@@ -13,7 +13,7 @@ import { SITE, url } from '../../lib/site';
       <h3>What it does</h3>
       <ul class="ext-list" role="list">
         <li><SiteSymbol name="window" size="inline" /> On selected URLs from GoFundMe, JustGiving and Every.org, it shows a small card with three questions and a “Look it up” button.</li>
-        <li><SiteSymbol name="checks" size="inline" /> Its icon opens the full ten-question <a href={url('/method/#checklist')}>Giver’s Checklist</a> and an editable lookup, with a title suggestion when access is available.</li>
+        <li><SiteSymbol name="checks" size="inline" /> Open the <a href={url('/method/#checklist')}>Giver’s Checklist</a> from the toolbar. Choose a topic, check what you can answer and copy the remaining questions before closing the popup.</li>
         <li><SiteSymbol name="lock" size="inline" /> It has no analytics or background data transmission. Search text stays in the browser until you choose an external registry.</li>
       </ul>
       <div class="btn-row ext-actions">
@@ -30,16 +30,15 @@ import { SITE, url } from '../../lib/site';
       <p class="note">Store packages and listing materials are prepared. Submission and store approval are still pending; use a developer install for now. Firefox requires version 140 or later.</p>
     </div>
     <div>
-      <h3>What you’ll see</h3>
-      <div class="mock" role="img" aria-label="Illustration of the card on supported URLs">
-        <div class="mock-head"><span class="mock-dot"></span> Before you give <span class="mock-x">×</span></div>
-        <ol>
-          <li>Symptom or source? Where on the chain does this gift act?</li>
-          <li>What happens if I don’t give? Would it be funded anyway?</li>
-          <li>How would anyone find out if it stopped working?</li>
-        </ol>
-        <div class="mock-actions"><span class="mock-btn">Look it up</span><span class="mock-btn ghost">All 10 questions</span></div>
-      </div>
+      <h3>Try one question</h3>
+      <p>Choose <strong>Results and evidence</strong> in the toolbar. If an appeal describes a change but gives no dates, leave the question about duration unchecked. Open your list to ask how long the change lasted and when someone last checked.</p>
+      <figure class="preview">
+        {['light', 'dark'].map(mode => (
+          <img class={mode} src={url(`/extension-store/popup-0.3.0-${mode}.png`)} width="360" height="576" loading="lazy" decoding="async" alt="The Results and evidence view shows one answer and two open questions about feedback and follow-up." />
+        ))}
+        <figcaption class="note">Developer preview of the 0.3.0 popup in Chrome for Testing.</figcaption>
+      </figure>
+      <p class="note">Collapse the card from its heading. If you hid it for a site, choose <strong>Restore a hidden card</strong> in the toolbar and reload the page.</p>
     </div>
   </div>
 </section>
@@ -57,56 +56,13 @@ import { SITE, url } from '../../lib/site';
   .ext-actions {
     margin: 0.5rem 0 1.5rem;
   }
-  .mock {
-    max-width: 340px;
-    border: 1px solid var(--rule);
-    border-radius: 14px;
-    background: var(--bg);
-    box-shadow: var(--shadow);
-    font-size: 0.88rem;
-    padding: 0.75rem 0.9rem 0.9rem;
-  }
-  .mock-head {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1rem;
-  }
-  .mock-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-wash);
-  }
-  .mock-x {
-    margin-left: auto;
-    color: var(--ink-3);
-  }
-  .mock ol {
-    padding-left: 1.2rem;
-    margin: 0.5rem 0;
-  }
-  .mock li + li {
-    margin-top: 0.3rem;
-  }
-  .mock-actions {
-    display: flex;
-    gap: 0.5rem;
-  }
-  .mock-btn {
-    padding: 0.4rem 0.75rem;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--bg);
-    font-weight: 600;
-    font-size: 0.8rem;
-  }
-  .mock-btn.ghost {
-    background: none;
-    color: var(--ink);
-    border: 1px solid var(--rule);
+  .preview { max-width: 360px; margin: 1rem 0; }
+  .preview img { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow); }
+  .preview .dark { display: none; }
+  :global(html[data-theme='dark']) .preview .light { display: none; }
+  :global(html[data-theme='dark']) .preview .dark { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme='light'])) .preview .light { display: none; }
+    :global(html:not([data-theme='light'])) .preview .dark { display: block; }
   }
 </style>

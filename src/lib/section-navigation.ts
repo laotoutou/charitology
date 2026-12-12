@@ -132,8 +132,8 @@ export const sectionNavigation: Record<string, readonly Destination[]> = {
   ],
   '/roadmap/': [
     ['statuses', 'What the statuses mean', 'checks'],
-    ['roadmap-filters', 'Browse all original items', 'lens'],
-    ['added', 'Added to the original brief', 'layers'],
+    ['roadmap-filters', 'Find and save projects', 'lens'],
+    ['added', 'More resources', 'layers'],
     ['institutional-work', 'Work that needs partners', 'people'],
   ],
   '/contribute/': [
